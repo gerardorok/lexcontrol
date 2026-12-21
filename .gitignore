@@ -1,0 +1,9 @@
+*.tsbuildinfo
+.env.local
+.next
+backups
+backups/
+next-env.d.ts
+node_modules
+storage
+test-results
