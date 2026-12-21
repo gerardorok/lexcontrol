@@ -16,7 +16,7 @@ import { addDays, todayBogota, addMonths } from "../src/lib/terms/dates";
 
 loadEnv();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const EMAIL = "demo@lexcontrol.test", PASS = "Demo2026lex";
+const EMAIL = "demo@lexcontrol.test", PASS = process.env.DEMO_PASSWORD || "Demo2026lex";
 
 async function pdf(text: string): Promise<Buffer> {
   const doc = new PDFDocument({ size: "LETTER", margin: 60 });
@@ -166,7 +166,8 @@ async function main() {
 
   await c.query("COMMIT");
   c.release();
-  console.log(`Organización DEMO creada.\n  Administrador: ${EMAIL} / ${PASS}\n  Abogado:       andres.demo@lexcontrol.test / ${PASS}\n  Asistente:     camila.demo@lexcontrol.test / ${PASS}`);
+  const shown = process.env.DEMO_PASSWORD ? "(la definida en DEMO_PASSWORD)" : PASS;
+  console.log(`Organización DEMO creada.\n  Administrador: ${EMAIL} / ${shown}\n  Abogado:       andres.demo@lexcontrol.test / ${shown}\n  Asistente:     camila.demo@lexcontrol.test / ${shown}`);
   await pool.end();
 }
 main().catch(async (e) => { console.error(e); process.exit(1); });

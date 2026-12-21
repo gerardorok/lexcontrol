@@ -353,7 +353,7 @@ try {
   await step("Permisos: el rol asistente no accede a finanzas ni configuración", async () => {
     const ctxC = await browser.newContext();
     const pc = await ctxC.newPage();
-    await login(pc, "camila.demo@lexcontrol.test", "Demo2026lex");
+    await login(pc, "camila.demo@lexcontrol.test", process.env.DEMO_PASSWORD ?? "Demo2026lex");
     for (const p of ["/finanzas", "/configuracion", "/auditoria"]) {
       await pc.goto(BASE + p);
       assert.ok(pc.url().includes("/sin-permiso"), `${p} no redirigió a /sin-permiso (url ${pc.url()})`);

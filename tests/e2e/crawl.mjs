@@ -11,7 +11,7 @@ page.on("console", (m) => { if (m.type() === "error") errors.push(`[console] ${p
 page.on("pageerror", (e) => errors.push(`[pageerror] ${page.url()} ${e.message.slice(0, 200)}`));
 await page.goto(`${BASE}/login`);
 await page.fill("input[name=email]", process.env.EMAIL ?? "demo@lexcontrol.test");
-await page.fill("input[name=password]", "Demo2026lex");
+await page.fill("input[name=password]", process.env.DEMO_PASSWORD ?? "Demo2026lex");
 await page.click("button[type=submit]");
 await page.waitForURL("**/dashboard", { timeout: 30000 });
 const paths = ["/dashboard", "/clientes", "/casos", "/expedientes", "/agenda", "/agenda?view=semana", "/agenda?view=dia", "/terminos", "/tareas", "/tareas?view=kanban", "/tareas?view=calendario", "/tareas?view=equipo", "/tareas?view=vencidas",

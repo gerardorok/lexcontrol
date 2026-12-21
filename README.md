@@ -4,7 +4,12 @@ Plataforma de gestión jurídica para abogados litigantes y firmas en Colombia: 
 
 > La aplicación **sugiere** fechas de vencimiento de términos; **nunca las da por definitivas**. Un abogado debe revisar la norma aplicable y confirmarlas.
 
-## Requisitos
+## Probarla
+
+- **En internet, con acceso permanente:** despliegue en Railway en unos minutos, sin comandos. Siga [`docs/DESPLIEGUE.md` §0](docs/DESPLIEGUE.md#0-acceso-permanente-en-internet-con-railway-recomendado-para-probar).
+- **En su computador, con Docker:** `docker compose up --build` y abra http://localhost:3000.
+
+## Requisitos (desarrollo sin Docker)
 
 - Node.js 22 o superior
 - PostgreSQL 16 o superior (con las extensiones `citext`, `pgcrypto` y `pg_trgm`)
