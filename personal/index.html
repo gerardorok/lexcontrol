@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEXCONTROL personal</title>
+<meta name="claude:search" content="Gestor jurídico personal para abogados litigantes en Colombia: clientes, casos, expedientes, actuaciones, términos procesales con cálculo de días hábiles y judiciales, agenda, tareas en Kanban, documentos y finanzas de honorarios. Se usa como una aplicación de oficina en azul marino, gris y blanco, con menú lateral y panel de indicadores. Similar a un software de gestión de despachos o un CRM legal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f8,#0b1424);--card:light-dark(#ffffff,#121f35);--ink:light-dark(#14213a,#e4e9f2);--mut:light-dark(#5b6678,#9aa6ba);
+--line:light-dark(#dde2ea,#24324b);--soft:light-dark(#eef1f6,#182741);--navy:#13284d;--navy2:#0c1b36;--acc:light-dark(#1f5fd1,#6f9ff0);
+--red:light-dark(#b3261e,#ff8a80);--amber:light-dark(#9a5b00,#ffc062);--green:light-dark(#1d6f42,#7fd6a0);--inc:#257de0;--exp:#f47230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,4vw,36px)}h2{font-size:19px}h3{font-size:16px}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+pre,.scroll{overflow-x:auto}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100dvh}
+aside{background:var(--navy2);color:#dfe6f3;padding:18px 12px;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font:700 18px "Inter Tight";letter-spacing:.04em;color:#fff}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:var(--navy2);font-size:16px}
+.logo small{display:block;font:500 11px Inter;letter-spacing:0;color:#9fb0cc}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#cdd6e6;text-decoration:none;font-weight:500;min-height:42px}
+nav a:hover{background:#1b2d50;color:#fff}nav a.on{background:#24406f;color:#fff}
+nav p{margin:16px 12px 6px;font-size:12px;color:#8396b6}
+nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.main{display:flex;flex-direction:column;min-height:100dvh}
+.top{display:flex;gap:10px;align-items:center;padding:10px clamp(12px,3vw,28px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top form{flex:1;max-width:520px}.top input{width:100%}
+#menu{display:none}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.chip.ok{color:var(--green)}.chip.warn{color:var(--amber)}
+main{padding:clamp(14px,3vw,30px);max-width:1320px;width:100%}
+.note{margin:0 clamp(12px,3vw,28px);margin-top:12px;padding:10px 14px;border-radius:10px;background:light-dark(#fff4e0,#33260c);color:var(--amber);font-size:14px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.card>h2,.card>.ch{padding:14px 16px;border-bottom:1px solid var(--line)}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pad{padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+.stack-col{display:grid;gap:18px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.kpi:hover{border-color:var(--acc)}.kpi:focus-visible{outline:2px solid var(--acc)}
+.kpi span{font-size:13px;color:var(--mut)}.kpi b{font:700 26px "Inter Tight";font-variant-numeric:tabular-nums}.kpi small{font-size:12px;color:var(--mut)}
+.kpi.big{grid-column:span 2}.kpi.r b{color:var(--red)}.kpi.a b{color:var(--amber)}.kpi.g b{color:var(--green)}
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid transparent;background:var(--navy);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;font-size:14.5px}
+.btn:hover{filter:brightness(1.15)}.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.ghost{background:none;color:var(--acc);border:0;padding:6px 8px;min-height:36px}
+.btn.dan{background:none;color:var(--red);border-color:var(--line)}.btn.sm{min-height:34px;padding:5px 10px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:42px;font-size:16px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--navy)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:10px 12px;color:var(--mut);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;min-height:24px}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}.tabs button:focus-visible{outline:2px solid var(--acc)}
+.tabs i{font-style:normal;font-size:12px;background:var(--soft);border-radius:99px;padding:1px 7px;margin-left:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filters>*{flex:1 1 180px;max-width:320px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font:600 13px ui-monospace,Menlo,monospace;white-space:nowrap}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.tag.demo{background:light-dark(#efe7ff,#2b2050);color:light-dark(#5b2fc4,#c8b5ff)}
+.tag.r{color:var(--red)}.tag.a{color:var(--amber)}.tag.g{color:var(--green)}.tag.b{color:var(--acc)}
+.lt{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;white-space:nowrap}
+.lt::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.lt.r{color:var(--red)}.lt.a{color:var(--amber)}.lt.g{color:var(--green)}.lt.x{color:var(--mut)}
+.empty{padding:28px 16px;text-align:center;color:var(--mut)}
+.alerts{list-style:none;margin:0;padding:0}.alerts li{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
+.alerts li:last-child{border:0}.alerts a{text-decoration:none;color:var(--ink);font-weight:600}
+dl.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 20px;margin:0;padding:16px}
+dl.dl dt{font-size:12.5px;color:var(--mut)}dl.dl dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.bars{display:grid;gap:10px;padding:16px}.bar{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.bar div{display:grid;gap:3px}.bar i{display:block;height:10px;border-radius:0 4px 4px 0;min-width:2px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);padding:0 16px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--soft);border-radius:12px;padding:10px;min-height:200px}.col.over{outline:2px dashed var(--acc)}
+.col h3{font-size:13px;color:var(--mut);margin:2px 4px 10px;display:flex;justify-content:space-between}
+.tk{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:9px;padding:10px;margin-bottom:8px;cursor:grab}
+.tk a{color:var(--ink);font-weight:600;text-decoration:none}.tk p{margin:4px 0 0;font-size:12.5px;color:var(--mut)}.tk select{margin-top:8px;min-height:36px;font-size:14px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.month>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:96px;padding:6px;font-size:12px}
+.month .dh{min-height:0;font-weight:600;color:var(--mut);text-align:center;background:var(--soft)}
+.month .out{background:var(--soft);color:var(--mut)}.month .today{box-shadow:inset 0 0 0 2px var(--acc)}
+.month .d{font-weight:600;margin-bottom:4px}.month .hol{color:var(--red)}
+.ev{all:unset;display:block;cursor:pointer;margin-bottom:3px;padding:2px 5px;border-radius:5px;background:light-dark(#e6eefc,#1c3157);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ev.dl{background:light-dark(#fde8e6,#3d1c1a)}.ev.sug{background:none;border:1px dashed var(--red)}
+.calc{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:14px;font-size:14px}
+.calc .due{font:700 20px "Inter Tight";color:var(--acc)}.calc ul{margin:8px 0 0;padding-left:20px}.calc li.w{color:var(--amber)}
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,calc(100% - 20px));max-height:92dvh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1424a0}
+.dh2{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.fbody{padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fld{display:grid;gap:5px;font-size:13.5px;font-weight:500}.fld.w{grid-column:1/-1}.fld em{font-style:normal;color:var(--red);font-size:12.5px}
+.fld .hint{font-weight:400;color:var(--mut);font-size:12.5px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;font-weight:500;grid-column:1/-1}
+.ffoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.ferr{grid-column:1/-1;color:var(--red);font-size:14px}
+.welcome{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(18px,4vw,36px);background:var(--navy);color:#fff;border-radius:16px;margin-bottom:18px}
+.welcome p{color:#c9d5ea}.welcome .btn{background:#fff;color:var(--navy)}.welcome .btn.sec{background:none;color:#fff;border-color:#ffffff55}
+.welcome ol{margin:0;padding-left:20px;color:#dce5f4;display:grid;gap:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-size:14px}
+.tl{list-style:none;margin:0;padding:8px 16px}.tl li{position:relative;padding:10px 0 10px 22px;border-left:2px solid var(--line);margin-left:6px}
+.tl li::before{content:"";position:absolute;left:-7px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 auto 0 0;width:260px;z-index:20;transform:translateX(-100%);transition:transform .2s}
+aside.open{transform:none;box-shadow:0 0 0 100vmax #0007}#menu{display:inline-flex}.grid2,.welcome{grid-template-columns:minmax(0,1fr)}.kpi.big{grid-column:auto}.top .chip{display:none}}
+@media(max-width:600px){.fbody{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}.stack td.n{text-align:start}
+.month>div{min-height:64px;padding:3px}.ev{font-size:10.5px;padding:1px 3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+  <div class="logo"><b>LX</b><div>LEXCONTROL<small>Edición personal</small></div></div>
+  <nav id="nav">
+    <a href="#panel" data-v="panel"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Panel</a>
+    <p>Gestión jurídica</p>
+    <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-6-5-7"/></svg>Clientes</a>
+    <a href="#casos" data-v="casos"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Casos</a>
+    <a href="#expedientes" data-v="expedientes"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Expedientes</a>
+    <a href="#terminos" data-v="terminos"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Términos</a>
+    <a href="#agenda" data-v="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
+    <a href="#tareas" data-v="tareas"><svg viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Tareas</a>
+    <a href="#documentos" data-v="documentos"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Documentos</a>
+    <p>Administración</p>
+    <a href="#finanzas" data-v="finanzas"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 9.5h.01M18 15.5h.01"/></svg>Finanzas</a>
+    <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
+  </nav>
+</aside>
+<div class="main">
+  <header class="top">
+    <button id="menu" class="btn sec sm" type="button" aria-label="Abrir menú">☰</button>
+    <form id="search" role="search"><input id="q" name="q" type="search" placeholder="Buscar clientes, expedientes, radicados, partes…" aria-label="Búsqueda global"></form>
+    <span id="mode" class="chip">Conectando…</span>
+  </header>
+  <div id="note" class="note" hidden></div>
+  <main id="view"><p class="mut">Cargando LEXCONTROL…</p></main>
+</div>
+</div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<script>
+{
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const p2 = n => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const uid8 = () => { const a = crypto.getRandomValues(new Uint8Array(12)); return Array.from(a, b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join(""); };
+const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const money = n => cop.format(Number(n) || 0);
+const parseMoney = s => { s = String(s ?? "").trim().replace(/\s|\$/g, ""); if (!s) return NaN; if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/[.,](?=\d{3}(\D|$))/g, ""); return Number(s); };
+const dfmt = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const dlong = new Intl.DateTimeFormat("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const fd = iso => iso ? dfmt.format(parseISO(iso)) : "—";
+const fdl = iso => iso ? dlong.format(parseISO(iso)) : "—";
+
+/* ============ fechas y motor de términos (portado de src/lib/terms) ============ */
+function parseISO(d) { const [y, m, x] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, x)); }
+function toISO(d) { return d.toISOString().slice(0, 10); }
+function addDays(d, n) { const x = parseISO(d); x.setUTCDate(x.getUTCDate() + n); return toISO(x); }
+function dow(d) { return parseISO(d).getUTCDay(); }
+function isWeekend(d) { const w = dow(d); return w === 0 || w === 6; }
+function addMonths(d, n) { const x = parseISO(d), day = x.getUTCDate(); const t = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + n, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(day, last)); return toISO(t); }
+function diffDays(a, b) { return Math.round((parseISO(b) - parseISO(a)) / 864e5); }
+function isValidISO(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || "") && toISO(parseISO(d)) === d; }
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return toISO(new Date(Date.UTC(y, mo - 1, da))); }
+function nextMonday(d) { const w = dow(d); return w === 1 ? d : addDays(d, (8 - w) % 7); }
+const HCACHE = {};
+function holidays(y) {
+  if (HCACHE[y]) return HCACHE[y];
+  const p = (m, d) => `${y}-${p2(m)}-${p2(d)}`, e = easter(y);
+  return HCACHE[y] = [[p(1, 1), "Año Nuevo"], [nextMonday(p(1, 6)), "Día de los Reyes Magos"], [nextMonday(p(3, 19)), "Día de San José"], [addDays(e, -3), "Jueves Santo"], [addDays(e, -2), "Viernes Santo"], [p(5, 1), "Día del Trabajo"], [addDays(e, 43), "Ascensión del Señor"], [addDays(e, 64), "Corpus Christi"], [addDays(e, 71), "Sagrado Corazón de Jesús"], [nextMonday(p(6, 29)), "San Pedro y San Pablo"], [p(7, 20), "Día de la Independencia"], [p(8, 7), "Batalla de Boyacá"], [nextMonday(p(8, 15)), "Asunción de la Virgen"], [nextMonday(p(10, 12)), "Día de la Raza"], [nextMonday(p(11, 1)), "Todos los Santos"], [nextMonday(p(11, 11)), "Independencia de Cartagena"], [p(12, 8), "Inmaculada Concepción"], [p(12, 25), "Navidad"]].map(([date, name]) => ({ date, name })).sort((a, b) => a.date.localeCompare(b.date));
+}
+function vacancy(y) { const e = easter(y); return [{ from: addDays(e, -6), to: addDays(e, -4), name: "Vacancia judicial de Semana Santa (lunes a miércoles)" }, { from: `${y}-12-20`, to: `${y + 1}-01-10`, name: "Vacancia judicial colectiva de fin de año" }]; }
+const COUNT_LABEL = { habiles: "días hábiles", calendario: "días calendario", judiciales: "días judiciales" };
+const UNIT_LABEL = { dias: "días", meses: "meses", anios: "años" };
+function nonWorkingFor(base) {
+  const y = +base.slice(0, 4), out = [];
+  for (let k = y - 1; k <= y + 3; k++) {
+    for (const h of holidays(k)) out.push({ date_from: h.date, date_to: h.date, kind: "festivo", applies_to: "todos", description: `Festivo: ${h.name}` });
+    for (const v of vacancy(k)) out.push({ date_from: v.from, date_to: v.to, kind: "vacancia_judicial", applies_to: "judicial", description: v.name });
+  }
+  for (const n of live("nonworking")) out.push({ date_from: n.from, date_to: n.to, kind: n.kind, applies_to: n.applies, jurisdiction: n.jurisdiction || null, description: n.description });
+  return out;
+}
+const matchJ = (p, j) => !p.jurisdiction || !j || p.jurisdiction.toLowerCase() === j.toLowerCase();
+function exclusionReason(d, ct, input, notes) {
+  for (const p of input.nonWorking) {
+    if (d < p.date_from || d > p.date_to || !matchJ(p, input.jurisdiction)) continue;
+    if (p.kind === "suspension_terminos") return `Suspensión de términos: ${p.description}`;
+    if (ct === "calendario") continue;
+    if (p.applies_to === "todos") return p.description;
+    if (ct === "judiciales") return p.description;
+    notes?.add(`El término atraviesa "${p.description}" (${p.date_from} a ${p.date_to}), que no se descuenta en días hábiles. Verifique si debe contarse como días judiciales.`);
+  }
+  if (ct !== "calendario" && isWeekend(d)) return "Fin de semana";
+  return null;
+}
+function calculateTerm(input) {
+  if (!isValidISO(input.baseDate)) throw new Error("Fecha base inválida");
+  if (!Number.isInteger(input.duration) || input.duration <= 0) throw new Error("Duración inválida");
+  const skipped = [], notes = new Set(), explanation = [], warnings = ["Cálculo sugerido: verifique la norma aplicable, la forma de notificación y las circunstancias del despacho antes de confirmar."];
+  let due, counted = 0, extendedFrom = null;
+  if (input.unit === "dias") {
+    let d = input.startRule === "dia_siguiente" ? addDays(input.baseDate, 1) : input.baseDate;
+    explanation.push(`Término de ${input.duration} ${COUNT_LABEL[input.countType]} contado ${input.startRule === "dia_siguiente" ? "desde el día siguiente a" : "desde el mismo día de"} ${input.baseDate}.`);
+    for (let i = 0; ; i++) {
+      if (i > 5000) throw new Error("No fue posible calcular el término (demasiados días no hábiles).");
+      const r = exclusionReason(d, input.countType, input, notes);
+      if (r) skipped.push({ date: d, reason: r }); else if (++counted === input.duration) break;
+      d = addDays(d, 1);
+    }
+    due = d;
+  } else {
+    due = addMonths(input.baseDate, input.unit === "meses" ? input.duration : input.duration * 12);
+    explanation.push(`Término de ${input.duration} ${UNIT_LABEL[input.unit]} contado según el calendario desde ${input.baseDate}: vence el día equivalente (${due}).`);
+    warnings.push("En términos de meses o años verifique si la norma aplicable dispone una regla distinta de cómputo.");
+    for (const p of input.nonWorking) if (p.kind === "suspension_terminos" && p.date_to >= input.baseDate && p.date_from <= due && matchJ(p, input.jurisdiction)) notes.add(`Hubo suspensión de términos (${p.description}, ${p.date_from} a ${p.date_to}) dentro del periodo: ajuste manualmente si corresponde.`);
+  }
+  if (input.extendIfNonWorking) {
+    const ct = input.countType === "judiciales" ? "judiciales" : "habiles";
+    let r = exclusionReason(due, ct, input), i = 0;
+    if (r) extendedFrom = due;
+    while (r) { if (++i > 5000) throw new Error("No fue posible extender el vencimiento."); skipped.push({ date: due, reason: `${r} (vencimiento trasladado)` }); due = addDays(due, 1); r = exclusionReason(due, ct, input); }
+    if (extendedFrom) explanation.push(`El vencimiento caía en día no hábil (${extendedFrom}); se traslada al ${due}.`);
+  }
+  if (input.unit === "dias") explanation.push(`Se contaron ${counted} días; se excluyeron ${skipped.length} días no computables.`);
+  warnings.push(...notes);
+  return { dueDate: due, skipped, extendedFrom, warnings, explanation };
+}
+
+/* ============ catálogos ============ */
+const DEF_ACTIVE = ["Por iniciar", "En preparación", "Presentado", "Admitido", "En trámite", "En audiencia", "Pendiente de decisión", "Segunda instancia", "En ejecución", "Suspendido"];
+const DEF_CLOSED = ["Terminado", "Archivado"];
+const SPECIALTIES = ["Civil", "Familia", "Laboral", "Penal", "Administrativo", "Comercial", "Constitucional", "Tributario", "Disciplinario", "Agrario", "Otro"];
+const JURIS = ["Ordinaria", "Contencioso administrativa", "Constitucional", "Disciplinaria", "Administrativa (no judicial)", "Arbitral"];
+const PROC_TYPES = ["Auto admisorio", "Auto inadmisorio", "Auto que libra mandamiento de pago", "Auto de trámite", "Auto interlocutorio", "Sentencia", "Notificación personal", "Notificación por estado", "Notificación por aviso", "Traslado", "Audiencia", "Memorial radicado", "Recurso interpuesto", "Requerimiento", "Decreto de pruebas", "Fallo de tutela", "Otra"];
+const RULES = [
+  ["Recurso de reposición (CGP)", "Ordinaria", 3, "dias", "judiciales", "CGP, art. 318 (cómputo: art. 118)"],
+  ["Recurso de apelación de autos fuera de audiencia (CGP)", "Ordinaria", 3, "dias", "judiciales", "CGP, art. 322 num. 1 (cómputo: art. 118)"],
+  ["Traslado de la demanda — proceso verbal (CGP)", "Ordinaria", 20, "dias", "judiciales", "CGP, art. 369 (cómputo: art. 118)"],
+  ["Traslado de la demanda — proceso verbal sumario (CGP)", "Ordinaria", 10, "dias", "judiciales", "CGP, art. 391 (cómputo: art. 118)"],
+  ["Impugnación del fallo de tutela", "Constitucional", 3, "dias", "habiles", "Decreto 2591 de 1991, art. 31"],
+  ["Notificación personal por mensaje de datos", "", 2, "dias", "habiles", "Ley 2213 de 2022, art. 8 (se entiende surtida tras dos días hábiles del envío)"],
+  ["Recurso de reposición / apelación en vía administrativa", "Administrativa (no judicial)", 10, "dias", "habiles", "Ley 1437 de 2011 (CPACA), art. 76"],
+  ["Caducidad — nulidad y restablecimiento del derecho", "Contencioso administrativa", 4, "meses", "calendario", "Ley 1437 de 2011 (CPACA), art. 164 num. 2 lit. d"],
+];
+const ID_TYPES = ["CC", "NIT", "CE", "Pasaporte", "TI", "PPT"];
+const EV_CATS = [["audiencia", "Audiencia"], ["vencimiento", "Vencimiento procesal"], ["compromiso", "Compromiso profesional"], ["recordatorio", "Recordatorio"]];
+const EV_ST = [["programado", "Programado"], ["realizado", "Realizado"], ["aplazado", "Aplazado"], ["cancelado", "Cancelado"]];
+const PRIOS = [["alta", "Alta"], ["media", "Media"], ["baja", "Baja"]];
+const TK_ST = [["pendiente", "Pendiente"], ["en_proceso", "En proceso"], ["en_revision", "En revisión"], ["completada", "Completada"]];
+const DL_ST = { por_confirmar: "Por confirmar", confirmado: "Confirmado", cumplido: "Cumplido", cancelado: "Cancelado" };
+const FEE_TYPES = [["fijo", "Honorario fijo"], ["cuota_litis", "Cuota litis (por resultado)"], ["mixto", "Mixto"], ["por_hora", "Por hora"], ["iguala", "Iguala mensual"]];
+const INC_KINDS = [["honorario", "Pago de honorarios"], ["reembolso", "Reembolso de gastos"], ["otro", "Otro ingreso"]];
+const PAY = [["transferencia", "Transferencia"], ["efectivo", "Efectivo"], ["consignacion", "Consignación"], ["tarjeta", "Tarjeta"], ["cheque", "Cheque"], ["otro", "Otro"]];
+const EXP_CATS = [["notificaciones", "Notificaciones"], ["transporte", "Transporte"], ["peritajes", "Peritajes"], ["gastos_judiciales", "Gastos judiciales"], ["copias", "Copias"], ["certificaciones", "Certificaciones"], ["honorarios_terceros", "Honorarios de terceros"], ["administrativos", "Gastos administrativos"], ["otros", "Otros"]];
+const DOC_CATS = [["demanda", "Demanda"], ["contestacion", "Contestación"], ["memorial", "Memorial"], ["providencia", "Providencia"], ["poder", "Poder"], ["contrato", "Contrato"], ["prueba", "Prueba"], ["comprobante", "Comprobante"], ["correspondencia", "Correspondencia"], ["otro", "Otro"]];
+const NW_KINDS = [["suspension_terminos", "Suspensión de términos"], ["cierre_despacho", "Cierre del despacho"], ["vacancia_judicial", "Vacancia judicial"], ["festivo", "Festivo adicional"], ["otro", "Otro"]];
+const lab = (list, v) => (list.find(x => x[0] === v) || [v, v || "—"])[1];
+
+/* ============ almacenamiento ============ */
+const COLS = ["clients", "cases", "matters", "procs", "deadlines", "events", "tasks", "docs", "fees", "incomes", "expenses", "nonworking"];
+const S = Object.fromEntries(COLS.map(c => [c, []]));
+let prefs = { warn: 5, crit: 2, active: DEF_ACTIVE, closed: DEF_CLOSED };
+let mode = "loading", base = null, prefsRef = null, assets = null, ready = new Set();
+const queues = {};
+const LKEY = "lexcontrol-personal-v1";
+const live = c => S[c].filter(x => !x.deleted);
+const byId = (c, id) => S[c].find(x => x.id === id);
+function saveLocal() { try { localStorage.setItem(LKEY, JSON.stringify({ S, prefs })); } catch { toast("No se pudo guardar en este navegador."); } }
+function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LKEY) || "null"); if (j) { for (const c of COLS) S[c] = j.S?.[c] || []; prefs = { ...prefs, ...(j.prefs || {}) }; } } catch {} }
+function dbFail(e) { console.error(e); toast(e?.code === "quota_exceeded" ? "Se llenó el espacio de almacenamiento: archive o borre registros." : "No se pudo guardar el cambio. Revise su conexión e intente de nuevo."); }
+function write(key, fn) { const q = (queues[key] || Promise.resolve()).then(fn).catch(dbFail); queues[key] = q; return q; }
+function persist(c, obj) {
+  if (mode === "loading") { toast("Espere un momento: todavía se están cargando sus datos."); return Promise.reject(new Error("Todavía se están cargando sus datos.")); }
+  obj.updated = new Date().toISOString();
+  const i = S[c].findIndex(x => x.id === obj.id); if (i < 0) S[c].push(obj); else S[c][i] = obj;
+  schedule();
+  if (mode === "db") { const clean = JSON.parse(JSON.stringify(obj)); delete clean.id; return write(obj.id, () => base.collection(c).doc(obj.id).set(clean)); }
+  saveLocal(); return Promise.resolve();
+}
+function hardDelete(c, id) { S[c] = S[c].filter(x => x.id !== id); schedule(); if (mode === "db") return write(id, () => base.collection(c).doc(id).delete()); saveLocal(); return Promise.resolve(); }
+function savePrefs() { schedule(); if (mode === "db") return write("prefs", () => prefsRef.set(JSON.parse(JSON.stringify(prefs)))); saveLocal(); }
+
+/* Consecutivos: únicos, por año (Bogotá) cuando aplica, nunca reutilizados ni editables. */
+function nextCode(c, prefix, width, yearly) {
+  const y = today().slice(0, 4), pre = yearly ? `${prefix}-${y}-` : `${prefix}-`;
+  let max = 0; for (const x of S[c]) if (x.code?.startsWith(pre)) max = Math.max(max, +x.code.slice(pre.length) || 0);
+  return pre + String(max + 1).padStart(width, "0");
+}
+
+/* ============ derivados ============ */
+const caseOf = m => byId("cases", m?.case);
+const clientOfMatter = m => byId("clients", caseOf(m)?.client);
+const mlabel = m => m ? `${m.code} · ${m.title || caseOf(m)?.title || ""}` : "—";
+const isClosed = m => prefs.closed.includes(m.status);
+const effDue = d => d.due || d.suggested;
+const isOpenDl = d => !d.deleted && (d.status === "por_confirmar" || d.status === "confirmado");
+function light(d) {
+  if (!isOpenDl(d)) return ["x", d.status === "cumplido" ? "Cumplido" : "Cerrado"];
+  const left = diffDays(today(), effDue(d));
+  if (left < 0) return ["r", `Vencido hace ${-left} d`];
+  if (left <= prefs.crit) return ["r", left === 0 ? "Vence hoy" : `Vence en ${left} d`];
+  if (left <= prefs.warn) return ["a", `Vence en ${left} d`];
+  return ["g", `En ${left} días`];
+}
+const lt = d => { const [c, t] = light(d); return `<span class="lt ${c}">${esc(t)}</span>`; };
+function finance(filter = () => true) {
+  const fees = live("fees").filter(filter), inc = live("incomes").filter(x => !x.voided).filter(filter), ex = live("expenses").filter(filter);
+  const agreed = fees.reduce((s, x) => s + x.agreed, 0), collected = inc.filter(x => x.kind === "honorario").reduce((s, x) => s + x.amount, 0);
+  const income = inc.reduce((s, x) => s + x.amount, 0), paid = ex.filter(x => x.status === "pagado").reduce((s, x) => s + x.amount, 0), pendingEx = ex.filter(x => x.status !== "pagado").reduce((s, x) => s + x.amount, 0);
+  return { agreed, collected, pending: agreed - collected, income, paid, pendingEx, net: income - paid };
+}
+const feeCollected = f => live("incomes").filter(i => !i.voided && i.fee === f.id).reduce((s, i) => s + i.amount, 0);
+
+/* ============ UI helpers ============ */
+const st = { tab: {}, f: {}, month: today().slice(0, 7) };
+const opts = (list, sel, ph) => (ph !== undefined ? `<option value="">${esc(ph)}</option>` : "") + list.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(sel ?? "") ? " selected" : ""}>${esc(l)}</option>`; }).join("");
+const fld = (label, name, input, o = {}) => `<label class="fld${o.w ? " w" : ""}"><span>${esc(label)}${o.req ? ' <b style="color:var(--red)">*</b>' : ""}</span>${input}${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ""}<em data-err="${name}"></em></label>`;
+const inp = (name, val, type = "text", extra = "") => `<input id="f-${name}" name="${name}" type="${type}" value="${esc(val ?? "")}" ${extra}>`;
+const sel = (name, list, val, ph, extra = "") => `<select id="f-${name}" name="${name}" ${extra}>${opts(list, val, ph)}</select>`;
+const txt = (name, val, rows = 2) => `<textarea id="f-${name}" name="${name}" rows="${rows}">${esc(val ?? "")}</textarea>`;
+const chk = (name, label, on, extra = "") => `<label class="chk"><input type="checkbox" id="f-${name}" name="${name}" ${on ? "checked" : ""} ${extra}><span>${esc(label)}</span></label>`;
+const demoTag = x => x.demo ? ' <span class="tag demo">Ejemplo</span>' : "";
+const empty = t => `<div class="empty">${esc(t)}</div>`;
+const tabs = (key, list, def) => { const cur = st.tab[key] || def; return `<div class="tabs" role="tablist">${list.map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${k === cur}" class="${k === cur ? "on" : ""}" data-tab="${key}:${k}">${esc(l)}${n !== undefined ? `<i>${n}</i>` : ""}</button>`).join("")}</div>`; };
+const curTab = (k, d) => st.tab[k] || d;
+const table = (heads, rows, emptyText) => rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${heads.map(h => h.startsWith("$") ? `<th class="n">${esc(h.slice(1))}</th>` : `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${heads[i]?.startsWith("$") ? ' class="n"' : ""}>${c ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : empty(emptyText);
+const matterOpts = (val, all) => opts(live("matters").filter(m => all || !isClosed(m) || m.id === val).sort((a, b) => b.code.localeCompare(a.code)).map(m => [m.id, mlabel(m)]), val, "Seleccione el expediente…");
+const mlink = id => { const m = byId("matters", id); return m ? `<a href="#exp-${m.id}" class="code">${esc(m.code)}</a>` : '<span class="mut">General</span>'; };
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3200); }
+
+/* ============ vistas ============ */
+const V = {};
+V.panel = () => {
+  const t = today(), open = live("deadlines").filter(isOpenDl);
+  const over = open.filter(d => effDue(d) < t), soon = open.filter(d => { const l = diffDays(t, effDue(d)); return l >= 0 && l <= prefs.warn; }), unconf = open.filter(d => d.status === "por_confirmar");
+  const hear = live("events").filter(e => e.category === "audiencia" && e.status === "programado" && e.date >= t && diffDays(t, e.date) <= 30);
+  const tasksOpen = live("tasks").filter(x => x.status !== "completada"), tasksOver = tasksOpen.filter(x => x.due && x.due < t);
+  const act = live("matters").filter(m => !isClosed(m)), fin = finance();
+  const nothing = !live("clients").length && !live("matters").length;
+  const k = (l, v, sub, go, cls = "") => `<button type="button" class="kpi ${cls}" data-go="${go}"><span>${esc(l)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+  const alerts = [
+    ...over.map(d => ({ o: 0, d: effDue(d), html: `<span class="lt r">Vencido</span><div><a href="#exp-${d.matter}">${esc(d.title)}</a><div class="sm mut">${esc(byId("matters", d.matter)?.code || "")} · ${d.status === "por_confirmar" ? "fecha sugerida sin confirmar" : "venció"} el ${fd(effDue(d))}</div></div>` })),
+    ...soon.map(d => ({ o: 1, d: effDue(d), html: `${lt(d)}<div><a href="#exp-${d.matter}">${esc(d.title)}</a><div class="sm mut">${esc(byId("matters", d.matter)?.code || "")} · ${fd(effDue(d))}${d.status === "por_confirmar" ? " · sugerida, por confirmar" : ""}</div></div>` })),
+    ...hear.filter(e => diffDays(t, e.date) <= 7).map(e => ({ o: 2, d: e.date, html: `<span class="lt g">Audiencia</span><div><a href="#agenda" data-month="${e.date.slice(0, 7)}">${esc(e.title)}</a><div class="sm mut">${fd(e.date)}${e.start ? ", " + esc(e.start) : ""}${e.matter ? " · " + esc(byId("matters", e.matter)?.code || "") : ""}</div></div>` })),
+    ...tasksOver.map(x => ({ o: 3, d: x.due, html: `<span class="lt a">Tarea vencida</span><div><a href="#tareas">${esc(x.title)}</a><div class="sm mut">${esc(x.code)} · debía estar el ${fd(x.due)}</div></div>` })),
+  ].sort((a, b) => a.o - b.o || a.d.localeCompare(b.d)).slice(0, 12);
+  const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); months.push(`${d.getFullYear()}-${p2(d.getMonth() + 1)}`); }
+  const ser = months.map(m => ({ m, i: live("incomes").filter(x => !x.voided && x.date?.startsWith(m)).reduce((s, x) => s + x.amount, 0), e: live("expenses").filter(x => x.status === "pagado" && x.date?.startsWith(m)).reduce((s, x) => s + x.amount, 0) }));
+  const mx = Math.max(1, ...ser.flatMap(s => [s.i, s.e]));
+  const mname = m => new Intl.DateTimeFormat("es-CO", { month: "short", year: "2-digit", timeZone: "UTC" }).format(parseISO(m + "-01"));
+  const byStatus = [...prefs.active, ...prefs.closed].map(s => [s, live("matters").filter(m => m.status === s).length]).filter(x => x[1]);
+  const smax = Math.max(1, ...byStatus.map(x => x[1]));
+  return `${nothing ? `<section class="welcome"><div><h1>Su despacho, en un solo lugar</h1><p>Esta es su edición personal de LEXCONTROL. Lo que registre se guarda en su cuenta de Claude y solo usted lo ve.</p><div class="row"><button class="btn" data-act="demo-load" type="button">Cargar datos de ejemplo</button><button class="btn sec" type="button" data-new="client">Registrar mi primer cliente</button></div></div><ol><li>Cree un cliente y su caso.</li><li>Abra un expediente: recibe un código EXP-${today().slice(0, 4)}-001.</li><li>Registre actuaciones y calcule términos; confírmelos usted.</li><li>Lleve agenda, tareas, documentos y honorarios.</li></ol></section>` : ""}
+  <div class="head"><div><h1>Panel</h1><p>${esc(fdl(t))}${S.clients.some(x => x.demo) ? ' · <span class="tag demo">Incluye datos de ejemplo</span>' : ""}</p></div><div class="row"><button class="btn sec" type="button" data-new="deadline">Nuevo término</button><button class="btn" type="button" data-new="matter">Nuevo expediente</button></div></div>
+  <div class="kpis">
+    ${k("Términos vencidos", over.length, `${over.filter(d => d.status === "por_confirmar").length} sin confirmar`, "terminos:vencidos", over.length ? "r" : "")}
+    ${k("Por vencer", soon.length, `en ${prefs.warn} días o menos`, "terminos:abiertos", soon.length ? "a" : "")}
+    ${k("Por confirmar", unconf.length, "fechas sugeridas", "terminos:confirmar", unconf.length ? "a" : "")}
+    ${k("Audiencias", hear.length, "próximos 30 días", "agenda", "")}
+    ${k("Expedientes activos", act.length, `${live("matters").length - act.length} terminados o archivados`, "expedientes", "")}
+    ${k("Clientes", live("clients").length, "", "clientes", "")}
+    ${k("Tareas pendientes", tasksOpen.length, `${tasksOver.length} vencidas`, "tareas", tasksOver.length ? "a" : "")}
+    ${k("Saldo por cobrar", money(fin.pending), `de ${money(fin.agreed)} pactados`, "finanzas:honorarios", "big")}
+    ${k("Resultado de caja", money(fin.net), "ingresos − gastos pagados", "finanzas", fin.net < 0 ? "big r" : "big g")}
+  </div>
+  <div class="grid2">
+    <section class="card"><div class="ch"><h2>Alertas prioritarias</h2><span class="sm mut">Umbrales: ${prefs.warn} y ${prefs.crit} días</span></div>${alerts.length ? `<ul class="alerts">${alerts.map(a => `<li>${a.html}</li>`).join("")}</ul>` : empty("Sin alertas: no hay términos vencidos ni próximos, ni tareas atrasadas.")}</section>
+    <div class="stack-col">
+      <section class="card"><div class="ch"><h2>Ingresos y gastos</h2><a href="#finanzas" class="sm">Finanzas</a></div>
+        <div class="legend" style="padding-top:12px"><span style="--c:var(--inc)">Ingresos recibidos</span><span style="--c:var(--exp)">Gastos pagados</span></div>
+        <div class="bars">${ser.map(s => `<div class="bar" title="${esc(mname(s.m))}: ingresos ${money(s.i)}, gastos ${money(s.e)}"><span class="mut">${esc(mname(s.m))}</span><div><i style="width:${s.i / mx * 100}%;background:var(--inc)"></i><i style="width:${s.e / mx * 100}%;background:var(--exp)"></i></div></div>`).join("")}</div>
+        <details class="pad sm" style="padding-top:0"><summary>Ver como tabla</summary>${table(["Mes", "$Ingresos", "$Gastos"], ser.map(s => [esc(mname(s.m)), money(s.i), money(s.e)]), "")}</details></section>
+      <section class="card"><h2>Expedientes por estado</h2>${byStatus.length ? `<div class="bars">${byStatus.map(([s, n]) => `<div class="bar" style="grid-template-columns:130px minmax(0,1fr)"><span>${esc(s)}</span><div style="grid-template-columns:minmax(0,1fr) auto;display:grid;align-items:center;gap:8px"><i style="width:${n / smax * 100}%;background:var(--navy)"></i><b>${n}</b></div></div>`).join("")}</div>` : empty("Aún no hay expedientes.")}</section>
+    </div>
+  </div>`;
+};
+
+V.clientes = () => `<div class="head"><div><h1>Clientes</h1><p>Personas naturales y jurídicas que representa.</p></div><button class="btn" type="button" data-new="client">Nuevo cliente</button></div>
+  <div class="filters">${inp("fq", st.f.cq, "search", 'placeholder="Buscar por nombre, identificación o ciudad" data-filter="cq" aria-label="Buscar clientes"')}${sel("ft", [["natural", "Persona natural"], ["juridica", "Persona jurídica"]], st.f.ct, "Todos los tipos", 'data-filter="ct" aria-label="Tipo de persona"')}</div>
+  <section class="card" id="list">${L.clientes()}</section>`;
+const L = {};
+L.clientes = () => {
+  const q = (st.f.cq || "").toLowerCase();
+  const rows = live("clients").filter(c => (!st.f.ct || c.type === st.f.ct) && (!q || [c.name, c.idn, c.city, c.code].join(" ").toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  return table(["Código", "Nombre", "Identificación", "Ciudad", "Expedientes"], rows.map(c => [`<span class="code">${esc(c.code)}</span>`, `<a href="#cli-${c.id}">${esc(c.name)}</a>${demoTag(c)}<div class="sm mut">${c.type === "juridica" ? "Persona jurídica" : "Persona natural"}</div>`, `${esc(c.idType)} ${esc(c.idn)}`, esc(c.city), String(live("matters").filter(m => caseOf(m)?.client === c.id).length)]), "No hay clientes que coincidan.");
+};
+V.cli = id => {
+  const c = byId("clients", id); if (!c || c.deleted) return empty("Cliente no encontrado.");
+  const cases = live("cases").filter(k => k.client === id), mats = live("matters").filter(m => cases.some(k => k.id === m.case));
+  const fin = finance(x => x.client === id || mats.some(m => m.id === x.matter));
+  return `<p class="sm"><a href="#clientes">Clientes</a> › ${esc(c.code)}</p>
+  <div class="head"><div><h1>${esc(c.name)}${demoTag(c)}</h1><p>${c.type === "juridica" ? "Persona jurídica" : "Persona natural"} · ${esc(c.idType)} ${esc(c.idn)}</p></div><div class="row"><button class="btn sec" type="button" data-edit="client:${c.id}">Editar</button><button class="btn" type="button" data-new="case" data-ctx="${c.id}">Nuevo caso</button></div></div>
+  <div class="grid2"><div class="stack-col">
+   <section class="card"><div class="ch"><h2>Casos</h2></div>${table(["Código", "Asunto", "Especialidad", "Estado"], cases.map(k => [`<span class="code">${esc(k.code)}</span>`, `<a href="#cas-${k.id}">${esc(k.title)}</a>`, esc(k.specialty), `<span class="tag">${esc(k.status)}</span>`]), "Sin casos.")}</section>
+   <section class="card"><div class="ch"><h2>Expedientes</h2></div>${table(["Código", "Despacho", "Estado"], mats.map(m => [`<a href="#exp-${m.id}" class="code">${esc(m.code)}</a>`, esc(m.authority), `<span class="tag">${esc(m.status)}</span>`]), "Sin expedientes.")}</section>
+  </div><div class="stack-col">
+   <section class="card"><h2>Datos de contacto</h2><dl class="dl">${[["Correo", c.email], ["Teléfono", c.phone], ["Dirección", c.address], ["Ciudad", [c.city, c.dept].filter(Boolean).join(", ")], ...(c.type === "juridica" ? [["Representante legal", c.rep]] : []), ["Observaciones", c.notes]].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b || "—")}</dd></div>`).join("")}</dl></section>
+   <section class="card"><h2>Finanzas del cliente</h2><dl class="dl">${[["Pactado", fin.agreed], ["Recaudado", fin.collected], ["Por cobrar", fin.pending], ["Gastos pagados", fin.paid]].map(([a, b]) => `<div><dt>${a}</dt><dd>${money(b)}</dd></div>`).join("")}</dl></section>
+   <button class="btn dan" type="button" data-archive="clients:${c.id}">Archivar cliente</button>
+  </div></div>`;
+};
+
+V.casos = () => `<div class="head"><div><h1>Casos</h1><p>Cada asunto de un cliente agrupa uno o varios expedientes.</p></div><button class="btn" type="button" data-new="case">Nuevo caso</button></div>
+  <div class="filters">${inp("fq", st.f.kq, "search", 'placeholder="Buscar caso o cliente" data-filter="kq" aria-label="Buscar casos"')}</div><section class="card" id="list">${L.casos()}</section>`;
+L.casos = () => {
+  const q = (st.f.kq || "").toLowerCase();
+  const rows = live("cases").filter(k => !q || [k.code, k.title, byId("clients", k.client)?.name].join(" ").toLowerCase().includes(q)).sort((a, b) => b.code.localeCompare(a.code));
+  return table(["Código", "Asunto", "Cliente", "Especialidad", "Expedientes", "Estado"], rows.map(k => [`<span class="code">${esc(k.code)}</span>`, `<a href="#cas-${k.id}">${esc(k.title)}</a>${demoTag(k)}`, esc(byId("clients", k.client)?.name), esc(k.specialty), String(live("matters").filter(m => m.case === k.id).length), `<span class="tag">${esc(k.status)}</span>`]), "No hay casos.");
+};
+V.cas = id => {
+  const k = byId("cases", id); if (!k || k.deleted) return empty("Caso no encontrado.");
+  const cl = byId("clients", k.client), mats = live("matters").filter(m => m.case === id);
+  return `<p class="sm"><a href="#casos">Casos</a> › <a href="#cli-${cl?.id}">${esc(cl?.name)}</a> › ${esc(k.code)}</p>
+  <div class="head"><div><h1>${esc(k.title)}${demoTag(k)}</h1><p>${esc(k.code)} · ${esc(k.specialty)} · abierto el ${fd(k.opened)}</p></div><div class="row"><button class="btn sec" type="button" data-edit="case:${k.id}">Editar</button><button class="btn" type="button" data-new="matter" data-ctx="${k.id}">Nuevo expediente</button></div></div>
+  <section class="card"><div class="ch"><h2>Expedientes del caso</h2></div>${table(["Código", "Tipo de proceso", "Despacho", "Radicado", "Estado"], mats.map(m => [`<a href="#exp-${m.id}" class="code">${esc(m.code)}</a>`, esc(m.process), esc(m.authority), `<span class="code">${esc(m.filing)}</span>`, `<span class="tag">${esc(m.status)}</span>`]), "Sin expedientes todavía.")}</section>
+  ${k.description ? `<section class="card" style="margin-top:18px"><h2>Descripción</h2><p class="pad" style="margin:0;white-space:pre-wrap">${esc(k.description)}</p></section>` : ""}
+  <p><button class="btn dan" type="button" data-archive="cases:${k.id}">Archivar caso</button></p>`;
+};
+
+V.expedientes = () => `<div class="head"><div><h1>Expedientes</h1><p>Código EXP-AAAA-NNN asignado automáticamente; no se puede modificar.</p></div><button class="btn" type="button" data-new="matter">Nuevo expediente</button></div>
+  <div class="filters">${inp("fq", st.f.mq, "search", 'placeholder="Código, radicado, partes, despacho" data-filter="mq" aria-label="Buscar expedientes"')}${sel("fs", [...prefs.active, ...prefs.closed], st.f.ms, "Todos los estados", 'data-filter="ms" aria-label="Estado"')}${sel("fe", SPECIALTIES, st.f.me, "Todas las especialidades", 'data-filter="me" aria-label="Especialidad"')}</div>
+  <section class="card" id="list">${L.expedientes()}</section>`;
+L.expedientes = () => {
+  const q = (st.f.mq || "").toLowerCase();
+  const rows = live("matters").filter(m => (!st.f.ms || m.status === st.f.ms) && (!st.f.me || m.specialty === st.f.me) && (!q || [m.code, m.filing, m.plaintiff, m.defendant, m.authority, m.process, clientOfMatter(m)?.name].join(" ").toLowerCase().includes(q))).sort((a, b) => b.code.localeCompare(a.code));
+  return table(["Código", "Cliente / asunto", "Despacho", "Próximo término", "Estado"], rows.map(m => {
+    const nd = live("deadlines").filter(d => d.matter === m.id && isOpenDl(d)).sort((a, b) => effDue(a).localeCompare(effDue(b)))[0];
+    return [`<a href="#exp-${m.id}" class="code">${esc(m.code)}</a>${demoTag(m)}`, `${esc(clientOfMatter(m)?.name)}<div class="sm mut">${esc(caseOf(m)?.title)}</div>`, `${esc(m.authority)}<div class="sm mut code">${esc(m.filing)}</div>`, nd ? `${lt(nd)}<div class="sm mut">${esc(nd.title)}</div>` : '<span class="mut">—</span>', `<span class="tag${isClosed(m) ? "" : " b"}">${esc(m.status)}</span>`];
+  }), "No hay expedientes que coincidan.");
+};
+V.exp = id => {
+  const m = byId("matters", id); if (!m || m.deleted) return empty("Expediente no encontrado.");
+  const k = caseOf(m), cl = clientOfMatter(m);
+  const procs = live("procs").filter(p => p.matter === id).sort((a, b) => b.date.localeCompare(a.date));
+  const dls = live("deadlines").filter(d => d.matter === id), evs = live("events").filter(e => e.matter === id), tks = live("tasks").filter(x => x.matter === id), docs = live("docs").filter(d => d.matter === id);
+  const tab = curTab("exp", "resumen");
+  const T = [["resumen", "Resumen"], ["actuaciones", "Actuaciones", procs.length], ["terminos", "Términos", dls.filter(isOpenDl).length], ["agenda", "Agenda", evs.length], ["tareas", "Tareas", tks.filter(x => x.status !== "completada").length], ["documentos", "Documentos", docs.length], ["finanzas", "Finanzas"], ["historial", "Historial"]];
+  let body = "";
+  if (tab === "resumen") body = `<div class="grid2"><div class="stack-col">
+    <section class="card"><h2>Información procesal</h2><dl class="dl">${[["Código", m.code], ["Tipo", m.mtype], ["Jurisdicción", m.jurisdiction], ["Especialidad", m.specialty], ["Tipo de proceso", m.process], ["Despacho / autoridad", m.authority], ["Radicado", m.filing], ["Demandante", m.plaintiff], ["Demandado", m.defendant], ["Apoderados", m.attorneys], ["Presentación", m.filed ? fd(m.filed) : ""], ["Admisión", m.admitted ? fd(m.admitted) : ""], ["Cuantía", m.amount ? money(m.amount) : ""]].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b || "—")}</dd></div>`).join("")}</dl>${m.notes ? `<p class="pad" style="margin:0;border-top:1px solid var(--line);white-space:pre-wrap">${esc(m.notes)}</p>` : ""}</section>
+    <section class="card"><div class="ch"><h2>Términos abiertos</h2><button class="btn ghost" type="button" data-tab="exp:terminos">Ver todos</button></div>${dlTable(dls.filter(isOpenDl), true)}</section></div>
+    <div class="stack-col"><section class="card"><h2>Cambiar estado procesal</h2><form class="pad" data-form="status" style="display:grid;gap:10px">${fld("Nuevo estado", "status", sel("status", [...prefs.active, ...prefs.closed], m.status))}${fld("Nota del cambio", "note", txt("note", ""))}<button class="btn">Actualizar estado</button></form></section>
+    <section class="card"><h2>Finanzas</h2>${finMini(x => x.matter === id)}</section></div></div>`;
+  if (tab === "actuaciones") body = `<section class="card"><div class="ch"><h2>Cronología de actuaciones</h2><button class="btn sm" type="button" data-new="proc" data-ctx="${id}">Registrar actuación</button></div>${procs.length ? `<ul class="tl">${procs.map(p => `<li><div class="sm mut">${fd(p.date)}${p.notified ? ` · notificada el ${fd(p.notified)}` : ""}</div><b>${esc(p.type)}</b>${demoTag(p)}<p style="margin:4px 0;white-space:pre-wrap">${esc(p.description)}</p><div class="row"><button class="btn ghost sm" type="button" data-new="deadline" data-ctx="${id}" data-proc="${p.id}">Generar término</button><button class="btn ghost sm" type="button" data-new="task" data-ctx="${id}" data-proc="${p.id}">Generar tarea</button><button class="btn ghost sm" type="button" data-new="event" data-ctx="${id}" data-proc="${p.id}">Generar evento</button><button class="btn ghost sm" type="button" data-edit="proc:${p.id}">Editar</button></div></li>`).join("")}</ul>` : empty("Sin actuaciones. Registrar una actuación no crea términos automáticamente.")}</section>`;
+  if (tab === "terminos") body = `<section class="card"><div class="ch"><h2>Términos del expediente</h2><button class="btn sm" type="button" data-new="deadline" data-ctx="${id}">Nuevo término</button></div>${dlTable(dls, true)}</section>`;
+  if (tab === "agenda") body = `<section class="card"><div class="ch"><h2>Eventos</h2><button class="btn sm" type="button" data-new="event" data-ctx="${id}">Nuevo evento</button></div>${evTable(evs)}</section>`;
+  if (tab === "tareas") body = `<section class="card"><div class="ch"><h2>Tareas</h2><button class="btn sm" type="button" data-new="task" data-ctx="${id}">Nueva tarea</button></div>${tkTable(tks)}</section>`;
+  if (tab === "documentos") body = `<section class="card"><div class="ch"><h2>Documentos</h2><button class="btn sm" type="button" data-new="doc" data-ctx="${id}">Cargar documento</button></div>${docTable(docs)}</section>`;
+  if (tab === "finanzas") body = `<div class="stack-col"><section class="card"><div class="ch"><h2>Resumen</h2><div class="row"><button class="btn sm sec" type="button" data-new="fee" data-ctx="${id}">Honorarios</button><button class="btn sm sec" type="button" data-new="income" data-ctx="${id}">Ingreso</button><button class="btn sm sec" type="button" data-new="expense" data-ctx="${id}">Gasto</button></div></div>${finMini(x => x.matter === id)}</section>
+    <section class="card"><h2>Movimientos</h2>${movTable(x => x.matter === id)}</section></div>`;
+  if (tab === "historial") body = `<section class="card"><h2>Historial de estados</h2><p class="pad sm mut" style="margin:0">Cada cambio conserva el nombre del estado de ese momento, aunque luego lo renombre en Ajustes.</p>${table(["Fecha", "De", "A", "Nota"], (m.history || []).slice().reverse().map(h => [new Date(h.at).toLocaleString("es-CO"), esc(h.from || "—"), `<b>${esc(h.to)}</b>`, esc(h.note)]), "Sin cambios registrados.")}</section>`;
+  return `<p class="sm"><a href="#expedientes">Expedientes</a> › <a href="#cli-${cl?.id}">${esc(cl?.name)}</a> › <a href="#cas-${k?.id}">${esc(k?.code)}</a> › ${esc(m.code)}</p>
+  <div class="head"><div><h1><span class="code" style="font-size:inherit">${esc(m.code)}</span> <span class="tag b">${esc(m.status)}</span>${demoTag(m)}</h1><p>${esc(k?.title)} · ${esc(cl?.name)}${m.filing ? ` · Radicado <span class="code">${esc(m.filing)}</span>` : ""}</p></div>
+  <div class="row"><button class="btn sec sm" type="button" data-new="proc" data-ctx="${id}">Actuación</button><button class="btn sec sm" type="button" data-new="deadline" data-ctx="${id}">Término</button><button class="btn sec sm" type="button" data-new="event" data-ctx="${id}">Evento</button><button class="btn sec sm" type="button" data-new="task" data-ctx="${id}">Tarea</button><button class="btn sec sm" type="button" data-new="doc" data-ctx="${id}">Documento</button><button class="btn ghost sm" type="button" data-edit="matter:${id}">Editar</button><button class="btn ghost sm" type="button" data-archive="matters:${id}" style="color:var(--red)">Archivar</button></div></div>
+  ${tabs("exp", T, "resumen")}${body}`;
+};
+
+function dlTable(list, inMatter) {
+  list = list.slice().sort((a, b) => (isOpenDl(b) - isOpenDl(a)) || effDue(a).localeCompare(effDue(b)));
+  return table(["Semáforo", "Término", ...(inMatter ? [] : ["Expediente"]), "Cómputo", "Vencimiento", "Estado", "Acciones"], list.map(d => [lt(d), `<b>${esc(d.title)}</b>${demoTag(d)}<div class="sm mut">${esc(d.basis || "Sin fundamento registrado")}</div>`, ...(inMatter ? [] : [mlink(d.matter)]), `${d.duration} ${esc(d.unit === "dias" ? COUNT_LABEL[d.count] : UNIT_LABEL[d.unit])}<div class="sm mut">desde ${fd(d.base)}</div>`, d.due ? `<b>${fd(d.due)}</b><div class="sm mut">confirmada</div>` : `${fd(d.suggested)}<div class="sm" style="color:var(--amber)">sugerida · sin confirmar</div>`, `<span class="tag ${d.status === "por_confirmar" ? "a" : d.status === "confirmado" ? "b" : ""}">${DL_ST[d.status]}</span>`, `<div class="row">${d.status === "por_confirmar" ? `<button class="btn sm" type="button" data-edit="confirm:${d.id}">Confirmar</button>` : ""}${d.status === "confirmado" ? `<button class="btn sm sec" type="button" data-act="dl-done" data-id="${d.id}">Cumplido</button>` : ""}<button class="btn ghost sm" type="button" data-edit="trace:${d.id}">Traza</button>${isOpenDl(d) ? `<button class="btn ghost sm" type="button" data-act="dl-cancel" data-id="${d.id}">Cancelar</button>` : ""}</div>`]), "Sin términos.");
+}
+function evTable(list) { list = list.slice().sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || ""))); return table(["Fecha", "Evento", "Expediente", "Estado"], list.map(e => [`${fd(e.date)}<div class="sm mut">${e.allDay ? "Todo el día" : esc(e.start || "") + (e.end ? "–" + esc(e.end) : "")}</div>`, `<button class="btn ghost sm" style="padding:0;text-align:left" type="button" data-edit="event:${e.id}">${esc(e.title)}</button>${demoTag(e)}<div class="sm mut">${esc(lab(EV_CATS, e.category))}${e.location ? " · " + esc(e.location) : ""}</div>`, mlink(e.matter), `<span class="tag">${esc(lab(EV_ST, e.status))}</span>`]), "Sin eventos."); }
+function tkTable(list) { const t = today(); list = list.slice().sort((a, b) => (a.status === "completada") - (b.status === "completada") || (a.due || "9").localeCompare(b.due || "9")); return table(["Código", "Tarea", "Expediente", "Vence", "Prioridad", "Estado"], list.map(x => [`<span class="code">${esc(x.code)}</span>`, `<button class="btn ghost sm" style="padding:0;text-align:left" type="button" data-edit="task:${x.id}">${esc(x.title)}</button>${demoTag(x)}`, mlink(x.matter), x.due ? `<span${x.due < t && x.status !== "completada" ? ' style="color:var(--red);font-weight:600"' : ""}>${fd(x.due)}</span>` : "—", `<span class="tag ${x.priority === "alta" ? "r" : x.priority === "media" ? "a" : ""}">${esc(lab(PRIOS, x.priority))}</span>`, `<span class="tag ${x.status === "completada" ? "g" : ""}">${esc(lab(TK_ST, x.status))}</span>`]), "Sin tareas."); }
+const safeUrl = u => typeof u === "string" && (/^https:\/\//.test(u) || u.startsWith("/_blob/")) ? u : "";
+function docTable(list) { list = list.slice().sort((a, b) => (b.updated || "").localeCompare(a.updated || "")); return table(["Documento", "Expediente", "Clasificación", "Versión", "Acciones"], list.map(d => [`<b>${esc(d.title)}</b>${demoTag(d)}<div class="sm mut">${esc(d.file?.name || "Sin archivo")}${d.file?.size ? " · " + Math.round(d.file.size / 1024) + " KB" : ""}${d.tags ? " · " + esc(d.tags) : ""}</div>`, mlink(d.matter), esc(lab(DOC_CATS, d.category)), `v${(d.versions?.length || 0) + 1}`, `<div class="row">${safeUrl(d.file?.url) ? `<a class="btn sm sec" href="${esc(safeUrl(d.file.url))}" target="_blank" rel="noopener">Abrir</a>` : ""}<button class="btn ghost sm" type="button" data-edit="doc:${d.id}">Detalles</button></div>`]), "Sin documentos."); }
+function finMini(f) { const x = finance(f); return `<dl class="dl">${[["Honorarios pactados", x.agreed], ["Recaudado", x.collected], ["Saldo por cobrar", x.pending], ["Gastos pagados", x.paid], ["Resultado de caja", x.net]].map(([a, b]) => `<div><dt>${a}</dt><dd>${money(b)}</dd></div>`).join("")}</dl>`; }
+function movTable(f) {
+  const rows = [...live("incomes").filter(f).map(i => ({ d: i.date, h: [fd(i.date), `<span class="tag g">Ingreso</span>`, `${esc(i.concept)}${i.voided ? ' <span class="tag r">Anulado</span>' : ""}${demoTag(i)}<div class="sm mut">${esc(lab(INC_KINDS, i.kind))}</div>`, mlink(i.matter), money(i.amount), `<button class="btn ghost sm" type="button" data-edit="income:${i.id}">Ver</button>`] })),
+  ...live("expenses").filter(f).map(e => ({ d: e.date, h: [fd(e.date), `<span class="tag r">Gasto</span>`, `${esc(e.concept)}${demoTag(e)}<div class="sm mut">${esc(lab(EXP_CATS, e.category))} · ${e.status === "pagado" ? "pagado" : "pendiente"}${e.reimbursable ? " · reembolsable" : ""}</div>`, mlink(e.matter), money(e.amount), `<button class="btn ghost sm" type="button" data-edit="expense:${e.id}">Ver</button>`] }))].sort((a, b) => b.d.localeCompare(a.d));
+  return table(["Fecha", "Tipo", "Concepto", "Expediente", "$Valor", ""], rows.map(r => r.h), "Sin movimientos.");
+}
+
+V.terminos = () => {
+  const t = today(), all = live("deadlines"), tab = curTab("terminos", "abiertos");
+  const sets = { abiertos: all.filter(isOpenDl), confirmar: all.filter(d => !d.deleted && d.status === "por_confirmar"), vencidos: all.filter(d => isOpenDl(d) && effDue(d) < t), todos: all };
+  return `<div class="head"><div><h1>Términos procesales</h1><p>Las fechas calculadas son sugerencias. Solo cuentan como definitivas cuando usted las confirma.</p></div><button class="btn" type="button" data-new="deadline">Nuevo término</button></div>
+  ${tabs("terminos", [["abiertos", "Abiertos", sets.abiertos.length], ["confirmar", "Por confirmar", sets.confirmar.length], ["vencidos", "Vencidos", sets.vencidos.length], ["todos", "Todos", all.length]], "abiertos")}
+  <section class="card">${dlTable(sets[tab], false)}</section>`;
+};
+
+V.agenda = () => {
+  const [y, mo] = st.month.split("-").map(Number), first = `${st.month}-01`, t = today();
+  const start = addDays(first, -((dow(first) + 6) % 7)), days = [];
+  for (let i = 0; i < 42; i++) days.push(addDays(start, i));
+  const hol = Object.fromEntries([...holidays(y - 1), ...holidays(y), ...holidays(y + 1)].map(h => [h.date, h.name]));
+  const evs = live("events"), dls = live("deadlines").filter(isOpenDl);
+  const cell = d => { const items = [...evs.filter(e => e.date === d).sort((a, b) => (a.start || "").localeCompare(b.start || "")).map(e => `<button type="button" class="ev" data-edit="event:${e.id}" title="${esc(e.title)}">${e.allDay ? "" : esc(e.start || "") + " "}${esc(e.title)}</button>`), ...dls.filter(x => effDue(x) === d).map(x => `<button type="button" class="ev dl${x.due ? "" : " sug"}" data-edit="trace:${x.id}" title="${esc(x.title)}${x.due ? "" : " (sugerida)"}">⏱ ${esc(x.title)}</button>`)]; return `<div class="${d.slice(0, 7) !== st.month ? "out" : ""}${d === t ? " today" : ""}"><div class="d${hol[d] ? " hol" : ""}" title="${esc(hol[d] || "")}">${+d.slice(8)}</div>${items.join("")}</div>`; };
+  const mname = new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "UTC" }).format(parseISO(first));
+  const upcoming = evs.filter(e => e.date >= t && diffDays(t, e.date) <= 30);
+  return `<div class="head"><div><h1>Agenda</h1><p>Audiencias, vencimientos, compromisos y recordatorios. Los términos aparecen con ⏱; con borde punteado si la fecha aún es sugerida.</p></div><button class="btn" type="button" data-new="event">Nuevo evento</button></div>
+  <section class="card"><div class="ch"><h2 style="text-transform:capitalize">${esc(mname)}</h2><div class="row"><button class="btn sec sm" type="button" data-act="mon" data-d="-1" aria-label="Mes anterior">‹</button><button class="btn sec sm" type="button" data-act="mon" data-d="0">Hoy</button><button class="btn sec sm" type="button" data-act="mon" data-d="1" aria-label="Mes siguiente">›</button></div></div>
+  <div class="month">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => `<div class="dh">${d}</div>`).join("")}${days.map(cell).join("")}</div></section>
+  <section class="card" style="margin-top:18px"><h2>Próximos 30 días</h2>${evTable(upcoming)}</section>`;
+};
+
+V.tareas = () => {
+  const tab = curTab("tareas", "kanban"), t = today(), all = live("tasks");
+  let body;
+  if (tab === "kanban") body = `<div class="kan">${TK_ST.map(([k, l]) => { const items = all.filter(x => x.status === k); return `<div class="col" data-drop="${k}" aria-label="Columna ${esc(l)}"><h3>${esc(l)}<span>${items.length}</span></h3>${items.map(x => `<div class="tk" draggable="true" data-drag="${x.id}" style="--c:${x.priority === "alta" ? "var(--red)" : x.priority === "media" ? "var(--amber)" : "var(--line)"}"><button type="button" class="btn ghost sm" style="padding:0;text-align:left;color:var(--ink)" data-edit="task:${x.id}">${esc(x.title)}</button>${demoTag(x)}<p>${esc(x.code)}${x.matter ? " · " + esc(byId("matters", x.matter)?.code || "") : ""}</p>${x.due ? `<p${x.due < t && k !== "completada" ? ' style="color:var(--red);font-weight:600"' : ""}>${fd(x.due)}${x.due < t && k !== "completada" ? " · vencida" : ""}</p>` : ""}<select aria-label="Mover a" data-move="${x.id}">${opts(TK_ST, k)}</select></div>`).join("")}</div>`; }).join("")}</div>`;
+  else body = `<section class="card">${tkTable(tab === "vencidas" ? all.filter(x => x.due && x.due < t && x.status !== "completada") : tab === "pendientes" ? all.filter(x => x.status !== "completada") : all)}</section>`;
+  return `<div class="head"><div><h1>Tareas</h1><p>Arrastre las tarjetas entre columnas o use el selector de cada tarjeta.</p></div><button class="btn" type="button" data-new="task">Nueva tarea</button></div>
+  ${tabs("tareas", [["kanban", "Kanban"], ["pendientes", "Pendientes", all.filter(x => x.status !== "completada").length], ["vencidas", "Vencidas", all.filter(x => x.due && x.due < t && x.status !== "completada").length], ["todas", "Todas", all.length]], "kanban")}${body}`;
+};
+
+V.documentos = () => `<div class="head"><div><h1>Documentos</h1><p>PDF, JPG y PNG hasta 25 MB, guardados de forma privada. Cada carga nueva de un documento conserva las versiones anteriores.</p></div><button class="btn" type="button" data-new="doc">Cargar documento</button></div>
+  ${mode !== "db" ? `<p class="note" style="margin:0 0 12px">La carga de archivos necesita el almacenamiento de su cuenta de Claude, que no está disponible en esta vista.</p>` : ""}
+  <section class="card">${docTable(live("docs"))}</section>`;
+
+V.finanzas = () => {
+  const tab = curTab("finanzas", "resumen"), fin = finance();
+  const fees = live("fees").map(f => ({ f, c: feeCollected(f) }));
+  let body = "";
+  if (tab === "resumen") {
+    const per = live("matters").map(m => ({ m, ...finance(x => x.matter === m.id) })).filter(x => x.agreed || x.income || x.paid).sort((a, b) => b.net - a.net);
+    body = `<section class="card"><h2>Rentabilidad por expediente</h2>${table(["Expediente", "$Pactado", "$Recaudado", "$Por cobrar", "$Gastos pagados", "$Resultado"], per.map(x => [`<a href="#exp-${x.m.id}" class="code">${esc(x.m.code)}</a><div class="sm mut">${esc(clientOfMatter(x.m)?.name)}</div>`, money(x.agreed), money(x.collected), money(x.pending), money(x.paid), `<b style="color:${x.net < 0 ? "var(--red)" : "var(--green)"}">${money(x.net)}</b>`]), "Aún no hay movimientos financieros.")}</section>`;
+  }
+  if (tab === "honorarios") body = `<section class="card"><div class="ch"><h2>Honorarios pactados</h2><button class="btn sm" type="button" data-new="fee">Registrar honorarios</button></div>${table(["Acuerdo", "Expediente", "Modalidad", "$Pactado", "$Recaudado", "$Saldo"], fees.map(({ f, c }) => [`<button class="btn ghost sm" style="padding:0;text-align:left" type="button" data-edit="fee:${f.id}">${esc(f.description)}</button>${demoTag(f)}<div class="sm mut">${fd(f.date)}</div>`, mlink(f.matter), esc(lab(FEE_TYPES, f.type)), money(f.agreed), money(c), `<b style="color:${f.agreed - c > 0 ? "var(--amber)" : "var(--green)"}">${money(f.agreed - c)}</b>`]), "Sin honorarios pactados.")}</section>`;
+  if (tab === "ingresos") body = `<section class="card"><div class="ch"><h2>Ingresos recibidos</h2><button class="btn sm" type="button" data-new="income">Registrar ingreso</button></div>${movTable(x => x.amount !== undefined && x.kind !== undefined && x.method !== undefined)}</section>`;
+  if (tab === "gastos") body = `<section class="card"><div class="ch"><h2>Gastos</h2><button class="btn sm" type="button" data-new="expense">Registrar gasto</button></div>${movTable(x => x.category !== undefined)}</section>`;
+  const c = (l, v, h, col) => `<div class="kpi" style="cursor:default"><span>${esc(l)}</span><b style="${col ? `color:${col}` : ""}">${money(v)}</b>${h ? `<small>${esc(h)}</small>` : ""}</div>`;
+  return `<div class="head"><div><h1>Finanzas</h1><p>Lo pactado no es dinero recibido: el saldo por cobrar es pactado − recaudado; el resultado de caja es ingresos recibidos − gastos pagados.</p></div><div class="row"><button class="btn sec" type="button" data-new="fee">Honorarios</button><button class="btn sec" type="button" data-new="income">Ingreso</button><button class="btn" type="button" data-new="expense">Gasto</button></div></div>
+  <div class="kpis">${c("Honorarios pactados", fin.agreed)}${c("Recaudado", fin.collected, "pagos de honorarios", "var(--green)")}${c("Saldo por cobrar", fin.pending, "pactado − recaudado", "var(--amber)")}${c("Gastos pagados", fin.paid, `${money(fin.pendingEx)} pendientes`, "var(--red)")}${c("Resultado de caja", fin.net, "ingresos − gastos pagados", fin.net < 0 ? "var(--red)" : "var(--acc)")}</div>
+  ${tabs("finanzas", [["resumen", "Rentabilidad"], ["honorarios", "Honorarios", fees.length], ["ingresos", "Ingresos", live("incomes").length], ["gastos", "Gastos", live("expenses").length]], "resumen")}${body}`;
+};
+
+V.ajustes = () => {
+  const y = +today().slice(0, 4), arch = COLS.flatMap(c => S[c].filter(x => x.deleted).map(x => ({ c, x })));
+  return `<div class="head"><div><h1>Ajustes</h1><p>Alertas, estados procesales, calendario no hábil, respaldo y datos de ejemplo.</p></div></div>
+  <div class="grid2"><div class="stack-col">
+   <section class="card"><h2>Días no hábiles propios</h2><p class="pad sm mut" style="margin:0">Los festivos nacionales (Ley 51 de 1983) y la vacancia judicial (Ley 270 de 1996, art. 146) se calculan solos. Registre aquí suspensiones de términos del Consejo Superior de la Judicatura y cierres de despacho.</p>
+    <form class="fbody" data-form="nw" style="padding-top:0">${fld("Desde", "from", inp("from", "", "date"), { req: 1 })}${fld("Hasta", "to", inp("to", "", "date"), { req: 1 })}${fld("Tipo", "kind", sel("kind", NW_KINDS, "suspension_terminos"))}${fld("Aplica a", "applies", sel("applies", [["todos", "Todos los conteos"], ["judicial", "Solo días judiciales"]], "todos"))}${fld("Descripción", "description", inp("description", "", "text", 'placeholder="Ej. Acuerdo PCSJA… suspensión por traslado de sede"'), { w: 1, req: 1 })}${fld("Jurisdicción (opcional)", "jurisdiction", sel("jurisdiction", JURIS, "", "Todas"), { w: 1 })}<div class="w" style="grid-column:1/-1"><button class="btn">Agregar periodo</button></div></form>
+    ${table(["Periodo", "Tipo", "Descripción", ""], live("nonworking").sort((a, b) => b.from.localeCompare(a.from)).map(n => [`${fd(n.from)}${n.to !== n.from ? " – " + fd(n.to) : ""}`, esc(lab(NW_KINDS, n.kind)), esc(n.description), `<button class="btn ghost sm" type="button" data-act="nw-del" data-id="${n.id}" style="color:var(--red)">Quitar</button>`]), "Sin periodos propios registrados.")}</section>
+   <section class="card"><h2>Calendario ${y}: festivos y vacancia</h2>${table(["Fecha", "Motivo"], [...holidays(y).map(h => [fd(h.date), esc(h.name)]), ...vacancy(y).map(v => [`${fd(v.from)} – ${fd(v.to)}`, esc(v.name)])], "")}</section>
+  </div><div class="stack-col">
+   <section class="card"><h2>Alertas</h2><form class="fbody" data-form="prefs">${fld("Amarillo: días antes", "warn", inp("warn", prefs.warn, "number", 'min="1" max="60"'))}${fld("Rojo: días antes", "crit", inp("crit", prefs.crit, "number", 'min="0" max="30"'))}${fld("Estados activos (uno por línea)", "active", txt("active", prefs.active.join("\n"), 8), { w: 1 })}${fld("Estados de cierre (uno por línea)", "closed", txt("closed", prefs.closed.join("\n"), 2), { w: 1, hint: "Un expediente en estos estados deja de contarse como activo. Renombrar un estado no cambia el historial." })}<div style="grid-column:1/-1"><button class="btn">Guardar ajustes</button></div></form></section>
+   <section class="card"><h2>Respaldo</h2><div class="pad" style="display:grid;gap:10px"><p class="sm mut" style="margin:0">Copie todos sus datos como texto JSON y guárdelo donde quiera. Para restaurar, péguelo abajo: se agregan o actualizan registros, nunca se borran.</p><button class="btn sec" type="button" data-act="backup">Copiar respaldo</button><textarea id="restore" rows="3" placeholder="Pegue aquí un respaldo para restaurar" aria-label="Respaldo para restaurar"></textarea><button class="btn sec" type="button" data-act="restore">Restaurar desde el texto</button></div></section>
+   <section class="card"><h2>Datos de ejemplo</h2><div class="pad row"><button class="btn sec" type="button" data-act="demo-load">Cargar ejemplo</button><button class="btn dan" type="button" data-act="demo-del">Eliminar los datos de ejemplo</button></div></section>
+   <section class="card"><h2>Archivados</h2>${table(["Registro", ""], arch.map(({ c, x }) => [`${esc(x.code || "")} ${esc(x.name || x.title || x.description || x.concept || "")}`, `<button class="btn ghost sm" type="button" data-act="unarchive" data-id="${c}:${x.id}">Restaurar</button>`]), "No hay registros archivados.")}</section>
+  </div></div>`;
+};
+
+V.buscar = () => {
+  const q = (st.q || "").trim().toLowerCase(), hit = s => s.toLowerCase().includes(q);
+  if (!q) return `<h1>Búsqueda</h1>${empty("Escriba en la barra superior.")}`;
+  const r = [
+    ...live("clients").filter(c => hit([c.code, c.name, c.idn, c.email].join(" "))).map(c => ["Cliente", `<a href="#cli-${c.id}">${esc(c.name)}</a>`, esc(c.code)]),
+    ...live("cases").filter(k => hit([k.code, k.title].join(" "))).map(k => ["Caso", `<a href="#cas-${k.id}">${esc(k.title)}</a>`, esc(k.code)]),
+    ...live("matters").filter(m => hit([m.code, m.filing, m.plaintiff, m.defendant, m.authority, m.process].join(" "))).map(m => ["Expediente", `<a href="#exp-${m.id}">${esc(m.code)}</a>`, esc([m.authority, m.filing].filter(Boolean).join(" · "))]),
+    ...live("tasks").filter(x => hit([x.code, x.title].join(" "))).map(x => ["Tarea", `<button class="btn ghost sm" style="padding:0" type="button" data-edit="task:${x.id}">${esc(x.title)}</button>`, esc(x.code)]),
+    ...live("docs").filter(d => hit([d.title, d.tags, d.file?.name].join(" "))).map(d => ["Documento", `<button class="btn ghost sm" style="padding:0" type="button" data-edit="doc:${d.id}">${esc(d.title)}</button>`, mlink(d.matter)]),
+    ...live("procs").filter(p => hit([p.type, p.description].join(" "))).map(p => ["Actuación", `<a href="#exp-${p.matter}">${esc(p.type)}</a>`, `${mlink(p.matter)} · ${fd(p.date)}`]),
+  ];
+  return `<div class="head"><div><h1>Resultados para “${esc(st.q)}”</h1><p>${r.length} coincidencia(s)</p></div></div><section class="card">${table(["Tipo", "Resultado", "Detalle"], r.map(x => [`<span class="tag">${x[0]}</span>`, x[1], x[2]]), "Sin coincidencias.")}</section>`;
+};
+
+/* ============ formularios ============ */
+const F = {};
+const kOpts = val => opts(live("cases").map(k => [k.id, `${k.code} · ${k.title} (${byId("clients", k.client)?.name || ""})`]), val, "Seleccione el caso…");
+F.client = { t: c => c ? "Editar cliente" : "Nuevo cliente", req: ["name", "idn"], h: (c = {}) => `${fld("Tipo de persona", "type", sel("type", [["natural", "Persona natural"], ["juridica", "Persona jurídica"]], c.type || "natural"), { req: 1 })}${fld("Tipo de identificación", "idType", sel("idType", ID_TYPES, c.idType || "CC"))}${fld("Nombre o razón social", "name", inp("name", c.name), { req: 1, w: 1 })}${fld("Número de identificación", "idn", inp("idn", c.idn, "text", 'inputmode="numeric"'), { req: 1 })}${fld("Representante legal (si es empresa)", "rep", inp("rep", c.rep))}${fld("Correo", "email", inp("email", c.email, "email"))}${fld("Teléfono", "phone", inp("phone", c.phone, "tel"))}${fld("Dirección", "address", inp("address", c.address), { w: 1 })}${fld("Ciudad", "city", inp("city", c.city))}${fld("Departamento", "dept", inp("dept", c.dept))}${fld("Observaciones", "notes", txt("notes", c.notes), { w: 1 })}${chk("consent", "El titular autorizó el tratamiento de sus datos personales (Ley 1581 de 2012).", c.consent)}`,
+  v: v => (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) ? { email: "Correo no válido." } : null,
+  s: (v, c) => { const o = c ? { ...c, ...v } : { id: uid8(), code: nextCode("clients", "CLI", 4, false), created: new Date().toISOString(), ...v }; persist("clients", o); return c ? null : `#cli-${o.id}`; } };
+F.case = { t: c => c ? "Editar caso" : "Nuevo caso", req: ["client", "title", "specialty"], h: (c = {}, ctx) => `${fld("Cliente", "client", sel("client", live("clients").map(x => [x.id, `${x.name} (${x.code})`]), c.client || ctx, "Seleccione el cliente…"), { req: 1, w: 1 })}${fld("Nombre del asunto", "title", inp("title", c.title, "text", 'placeholder="Ej. Reclamación por incumplimiento de contrato de obra"'), { req: 1, w: 1 })}${fld("Especialidad", "specialty", sel("specialty", SPECIALTIES, c.specialty, "Seleccione…"), { req: 1 })}${fld("Fecha de apertura", "opened", inp("opened", c.opened || today(), "date"))}${fld("Estado", "status", sel("status", ["Abierto", "En curso", "Cerrado"], c.status || "Abierto"))}${fld("Descripción", "description", txt("description", c.description, 3), { w: 1 })}`,
+  s: (v, c) => { const o = c ? { ...c, ...v } : { id: uid8(), code: nextCode("cases", "CAS", 3, true), created: new Date().toISOString(), ...v }; persist("cases", o); return c ? null : `#cas-${o.id}`; } };
+F.matter = { t: c => c ? `Editar ${c.code}` : "Nuevo expediente", req: ["case", "specialty", "status"], h: (c = {}, ctx) => `${fld("Caso", "case", `<select id="f-case" name="case">${kOpts(c.case || ctx)}</select>`, { req: 1, w: 1, hint: live("cases").length ? "" : "Primero cree un cliente y un caso." })}${fld("Tipo", "mtype", sel("mtype", ["Judicial", "Administrativo", "Extrajudicial", "Arbitral"], c.mtype || "Judicial"))}${fld("Jurisdicción", "jurisdiction", sel("jurisdiction", JURIS, c.jurisdiction, "Seleccione…"))}${fld("Especialidad", "specialty", sel("specialty", SPECIALTIES, c.specialty, "Seleccione…"), { req: 1 })}${fld("Tipo de proceso", "process", inp("process", c.process, "text", 'placeholder="Ej. Verbal de responsabilidad civil"'))}${fld("Despacho / autoridad", "authority", inp("authority", c.authority), { w: 1 })}${fld("Número de radicación", "filing", inp("filing", c.filing, "text", 'inputmode="numeric" placeholder="23 dígitos"'))}${fld("Estado procesal", "status", sel("status", [...prefs.active, ...prefs.closed], c.status || prefs.active[0]), { req: 1 })}${fld("Demandante", "plaintiff", inp("plaintiff", c.plaintiff))}${fld("Demandado", "defendant", inp("defendant", c.defendant))}${fld("Apoderados", "attorneys", inp("attorneys", c.attorneys), { w: 1 })}${fld("Fecha de presentación", "filed", inp("filed", c.filed, "date"))}${fld("Fecha de admisión", "admitted", inp("admitted", c.admitted, "date"))}${fld("Cuantía (COP)", "amount", inp("amount", c.amount || "", "text", 'inputmode="decimal"'))}${fld("Observaciones", "notes", txt("notes", c.notes), { w: 1 })}`,
+  v: v => v.amount && isNaN(parseMoney(v.amount)) ? { amount: "Valor no válido." } : null,
+  s: (v, c) => { v.amount = v.amount ? parseMoney(v.amount) : null; if (c) { const changed = c.status !== v.status; const o = { ...c, ...v, history: changed ? [...(c.history || []), { at: new Date().toISOString(), from: c.status, to: v.status, note: "Cambio desde la edición del expediente" }] : c.history }; persist("matters", o); return null; } const o = { id: uid8(), code: nextCode("matters", "EXP", 3, true), created: new Date().toISOString(), ...v, history: [{ at: new Date().toISOString(), from: null, to: v.status, note: "Creación del expediente" }] }; persist("matters", o); return `#exp-${o.id}`; } };
+F.proc = { t: c => c ? "Editar actuación" : "Registrar actuación", req: ["matter", "date", "type", "description"], h: (c = {}, ctx) => `${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx)}</select>`, { req: 1, w: 1 })}${fld("Fecha de la actuación", "date", inp("date", c.date || today(), "date"), { req: 1 })}${fld("Fecha de notificación", "notified", inp("notified", c.notified, "date"))}${fld("Tipo de actuación", "type", `${inp("type", c.type, "text", 'list="proc-types"')}<datalist id="proc-types">${PROC_TYPES.map(p => `<option value="${esc(p)}">`).join("")}</datalist>`, { req: 1, w: 1 })}${fld("Descripción", "description", txt("description", c.description, 4), { req: 1, w: 1, hint: "Registrar una actuación no crea términos: puede generarlos después, revisando el cálculo." })}`,
+  s: (v, c) => { persist("procs", c ? { ...c, ...v } : { id: uid8(), created: new Date().toISOString(), ...v }); } };
+F.event = { t: c => c ? "Editar evento" : "Nuevo evento", req: ["title", "category", "date"], h: (c = {}, ctx, x = {}) => `${fld("Título", "title", inp("title", c.title ?? x.title), { req: 1, w: 1 })}${fld("Categoría", "category", sel("category", EV_CATS, c.category || "audiencia"), { req: 1 })}${fld("Estado", "status", sel("status", EV_ST, c.status || "programado"))}${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx)}</select>`, { w: 1, hint: "Opcional: déjelo vacío para un compromiso general." })}${fld("Fecha", "date", inp("date", c.date || x.date || today(), "date"), { req: 1 })}${chk("allDay", "Todo el día", c.allDay)}${fld("Hora de inicio", "start", inp("start", c.start ?? "08:00", "time"))}${fld("Hora de fin", "end", inp("end", c.end, "time"))}${fld("Lugar", "location", inp("location", c.location))}${fld("Enlace de conexión virtual", "link", inp("link", c.link, "url", 'placeholder="https://…"'))}${fld("Notas", "notes", txt("notes", c.notes), { w: 1 })}${c.link && safeUrl(c.link) ? `<p class="w sm" style="grid-column:1/-1"><a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir enlace de la audiencia</a></p>` : ""}`,
+  v: v => v.link && !/^https:\/\//.test(v.link) ? { link: "Use un enlace que empiece por https://" } : null,
+  s: (v, c, ctx, x) => { persist("events", c ? { ...c, ...v } : { id: uid8(), created: new Date().toISOString(), proc: x?.proc || null, ...v }); } };
+F.task = { t: c => c ? `Tarea ${c.code}` : "Nueva tarea", req: ["title"], h: (c = {}, ctx, x = {}) => `${fld("Tarea", "title", inp("title", c.title ?? x.title), { req: 1, w: 1 })}${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx)}</select>`, { w: 1, hint: "Opcional." })}${fld("Fecha límite", "due", inp("due", c.due, "date"))}${fld("Prioridad", "priority", sel("priority", PRIOS, c.priority || "media"))}${fld("Estado", "status", sel("status", TK_ST, c.status || "pendiente"))}${fld("Notas", "notes", txt("notes", c.notes), { w: 1 })}${c.id ? `<div style="grid-column:1/-1" class="row"><button class="btn sec sm" type="button" data-act="task-event" data-id="${c.id}">Crear evento en la agenda</button></div>` : ""}`,
+  s: (v, c, ctx, x) => { persist("tasks", c ? { ...c, ...v, doneAt: v.status === "completada" ? (c.doneAt || new Date().toISOString()) : null } : { id: uid8(), code: nextCode("tasks", "TAR", 4, true), created: new Date().toISOString(), proc: x?.proc || null, ...v }); } };
+F.fee = { t: c => c ? "Honorarios pactados" : "Registrar honorarios pactados", req: ["description", "type", "agreed", "date"], h: (c = {}, ctx) => `${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx, true)}</select>`, { w: 1, hint: "El cliente se toma del expediente." })}${fld("Descripción del acuerdo", "description", inp("description", c.description), { req: 1, w: 1 })}${fld("Modalidad", "type", sel("type", FEE_TYPES, c.type || "fijo"), { req: 1 })}${fld("Valor pactado (COP)", "agreed", inp("agreed", c.agreed || "", "text", 'inputmode="decimal" placeholder="Ej. 3.000.000"'), { req: 1 })}${fld("Fecha del acuerdo", "date", inp("date", c.date || today(), "date"), { req: 1 })}${fld("Porcentaje de cuota litis (%)", "percent", inp("percent", c.percent, "text", 'inputmode="decimal"'))}${fld("Observaciones", "notes", txt("notes", c.notes), { w: 1 })}`,
+  v: v => isNaN(parseMoney(v.agreed)) || parseMoney(v.agreed) < 0 ? { agreed: "Valor no válido." } : null,
+  s: (v, c) => { v.agreed = parseMoney(v.agreed); v.client = clientOfMatter(byId("matters", v.matter))?.id || null; persist("fees", c ? { ...c, ...v } : { id: uid8(), created: new Date().toISOString(), ...v }); } };
+F.income = { t: c => c ? "Ingreso" : "Registrar ingreso recibido", req: ["concept", "amount", "date", "kind"], h: (c = {}, ctx) => `${fld("Tipo de ingreso", "kind", sel("kind", INC_KINDS, c.kind || "honorario"), { req: 1 })}${fld("Medio de pago", "method", sel("method", PAY, c.method || "transferencia"))}${fld("Concepto", "concept", inp("concept", c.concept), { req: 1, w: 1 })}${fld("Valor recibido (COP)", "amount", inp("amount", c.amount || "", "text", 'inputmode="decimal"'), { req: 1 })}${fld("Fecha de recepción", "date", inp("date", c.date || today(), "date", `max="${today()}"`), { req: 1 })}${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx, true)}</select>`, { w: 1 })}${fld("Abono a honorarios pactados", "fee", sel("fee", live("fees").map(f => [f.id, `${f.description} · ${byId("matters", f.matter)?.code || ""} · saldo ${money(f.agreed - feeCollected(f))}`]), c.fee, "No aplica"), { w: 1 })}${fld("Observaciones", "notes", txt("notes", c.notes), { w: 1 })}${c.id && !c.voided ? `<div style="grid-column:1/-1"><button class="btn dan sm" type="button" data-act="void" data-id="${c.id}">Anular ingreso</button> <span class="sm mut">Los ingresos se anulan, no se borran.</span></div>` : ""}`,
+  v: v => { const a = parseMoney(v.amount); return isNaN(a) || a <= 0 ? { amount: "Valor no válido." } : v.date > today() ? { date: "No puede ser una fecha futura." } : null; },
+  s: (v, c) => { v.amount = parseMoney(v.amount); if (v.fee && !v.matter) v.matter = byId("fees", v.fee)?.matter || null; v.client = clientOfMatter(byId("matters", v.matter))?.id || null; persist("incomes", c ? { ...c, ...v } : { id: uid8(), created: new Date().toISOString(), ...v }); } };
+F.expense = { t: c => c ? "Gasto" : "Registrar gasto", req: ["concept", "amount", "date", "category"], h: (c = {}, ctx) => `${fld("Categoría", "category", sel("category", EXP_CATS, c.category || "gastos_judiciales"), { req: 1 })}${fld("Estado", "status", sel("status", [["pagado", "Pagado"], ["pendiente", "Pendiente de pago"]], c.status || "pagado"))}${fld("Concepto", "concept", inp("concept", c.concept), { req: 1, w: 1 })}${fld("Valor (COP)", "amount", inp("amount", c.amount || "", "text", 'inputmode="decimal"'), { req: 1 })}${fld("Fecha", "date", inp("date", c.date || today(), "date"), { req: 1 })}${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx, true)}</select>`, { w: 1 })}${chk("reimbursable", "Reembolsable por el cliente", c.reimbursable)}${fld("Observaciones", "notes", txt("notes", c.notes), { w: 1 })}${c.id ? `<div style="grid-column:1/-1"><button class="btn dan sm" type="button" data-archive="expenses:${c.id}">Archivar gasto</button></div>` : ""}`,
+  v: v => { const a = parseMoney(v.amount); return isNaN(a) || a <= 0 ? { amount: "Valor no válido." } : null; },
+  s: (v, c) => { v.amount = parseMoney(v.amount); v.client = clientOfMatter(byId("matters", v.matter))?.id || null; persist("expenses", c ? { ...c, ...v } : { id: uid8(), created: new Date().toISOString(), ...v }); } };
+F.doc = { t: c => c ? "Documento" : "Cargar documento", req: ["title"], h: (c = {}, ctx) => `${mode !== "db" ? '<p class="ferr">La carga de archivos no está disponible en esta vista; puede registrar la ficha del documento sin archivo.</p>' : ""}${fld(c.id ? "Nueva versión (opcional)" : "Archivo", "file", `<input id="f-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" ${mode !== "db" ? "disabled" : ""}>`, { w: 1, req: !c.id && mode === "db", hint: "PDF, JPG o PNG, máximo 25 MB. Se verifica el tipo real del archivo." })}${fld("Título", "title", inp("title", c.title), { req: 1, w: 1 })}${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(c.matter || ctx, true)}</select>`, { w: 1 })}${fld("Clasificación", "category", sel("category", DOC_CATS, c.category || "otro"))}${fld("Etiquetas", "tags", inp("tags", c.tags, "text", 'placeholder="separadas por comas"'))}${fld("Descripción", "notes", txt("notes", c.notes), { w: 1 })}${c.id ? `<div style="grid-column:1/-1" class="sm">${[c.file, ...(c.versions || []).slice().reverse()].filter(Boolean).map((f, i) => `<div>${i ? `v${(c.versions.length - i + 1)}` : `<b>v${(c.versions?.length || 0) + 1} (actual)</b>`} · ${esc(f.name)} · ${new Date(f.at).toLocaleDateString("es-CO")} ${safeUrl(f.url) ? `· <a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">abrir</a>` : ""}</div>`).join("")}</div><div style="grid-column:1/-1"><button class="btn dan sm" type="button" data-archive="docs:${c.id}">Archivar documento</button></div>` : ""}`,
+  async s(v, c, ctx, x, form) {
+    const file = form.querySelector("#f-file")?.files?.[0]; delete v.file;
+    if (!c?.id && mode === "db" && !file) return { file: "Seleccione un archivo." };
+    let meta = null;
+    if (file) {
+      if (file.size > 25 * 1048576) return { file: "El archivo supera 25 MB." };
+      const h = new Uint8Array(await file.slice(0, 4).arrayBuffer()), sig = Array.from(h, b => b.toString(16).padStart(2, "0")).join("");
+      const type = sig.startsWith("25504446") ? "application/pdf" : sig.startsWith("89504e47") ? "image/png" : sig.startsWith("ffd8ff") ? "image/jpeg" : null;
+      if (!type) return { file: "El contenido no corresponde a un PDF, JPG o PNG real." };
+      try { const r = await assets.upload(new Blob([file], { type })); meta = { asset: r.id, url: r.url, name: file.name, size: file.size, type, at: new Date().toISOString() }; }
+      catch (e) { return { file: e?.message || "No se pudo cargar el archivo." }; }
+    }
+    const o = c ? { ...c, ...v } : { id: uid8(), created: new Date().toISOString(), versions: [], ...v };
+    if (meta) { if (o.file) o.versions = [...(o.versions || []), o.file]; o.file = meta; }
+    persist("docs", o);
+  } };
+F.nwdummy = null;
+
+/* Términos: cálculo, confirmación y trazabilidad */
+F.deadline = { t: () => "Nuevo término procesal", wide: 1, req: ["matter", "title", "base", "duration"], h: (c = {}, ctx, x = {}) => {
+  const p = x.proc ? byId("procs", x.proc) : null, m = byId("matters", ctx);
+  return `${fld("Expediente", "matter", `<select id="f-matter" name="matter">${matterOpts(ctx)}</select>`, { req: 1, w: 1 })}${fld("Regla procesal", "rule", sel("rule", RULES.map((r, i) => [String(i), r[0]]), "", "Cómputo manual", 'data-act="rule"'), { w: 1, hint: "Las reglas son plantillas: verifique siempre la norma aplicable al caso." })}${fld("Título del término", "title", inp("title", p ? `Término: ${p.type}` : ""), { req: 1, w: 1 })}${fld("Fecha desde la que corre", "base", inp("base", p?.notified || p?.date || today(), "date"), { req: 1, hint: "Normalmente la notificación." })}${fld("Duración", "duration", inp("duration", "", "number", 'min="1" max="999"'), { req: 1 })}${fld("Unidad", "unit", sel("unit", Object.entries(UNIT_LABEL), "dias"))}${fld("Tipo de conteo", "count", sel("count", Object.entries(COUNT_LABEL), "habiles"))}${fld("Inicio del cómputo", "start", sel("start", [["dia_siguiente", "Desde el día siguiente"], ["mismo_dia", "Desde el mismo día"]], "dia_siguiente"))}${fld("Jurisdicción", "jurisdiction", sel("jurisdiction", JURIS, m?.jurisdiction || "", "Todas"))}${fld("Norma o fundamento", "basis", inp("basis", ""), { w: 1 })}${chk("extend", "Si vence en día no hábil, trasladar al siguiente día hábil", true)}
+  <div style="grid-column:1/-1"><button class="btn sec" type="button" data-act="calc">Calcular fecha sugerida</button></div><div id="calc-out" style="grid-column:1/-1"></div>
+  <div style="grid-column:1/-1;display:grid;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px">${chk("confirm", "Confirmar la fecha de vencimiento ahora", false, 'data-act="toggle-confirm"')}<div id="confirm-box" hidden><div style="display:grid;gap:10px">${fld("Fecha de vencimiento confirmada", "due", inp("due", "", "date"))}${chk("verified", "Verifiqué la norma aplicable, la forma de notificación y el calendario del despacho.", false)}<em data-err="verified" style="color:var(--red);font-style:normal;font-size:13px"></em></div></div><p class="sm mut" id="confirm-hint" style="margin:0">Si no la confirma, se guarda como <b>por confirmar</b> y aparece en alertas con la fecha sugerida.</p></div>
+  ${fld("Observaciones", "notes", txt("notes", ""), { w: 1 })}`; },
+  v: v => { const e = {}; if (!(+v.duration > 0 && Number.isInteger(+v.duration))) e.duration = "Duración no válida."; if (!isValidISO(v.base)) e.base = "Fecha no válida."; if (v.confirm) { if (!isValidISO(v.due)) e.due = "Indique la fecha confirmada."; if (!v.verified) e.verified = "Debe declarar que verificó la regla aplicable para confirmar."; } return Object.keys(e).length ? e : null; },
+  s: (v, c, ctx, x) => {
+    const r = calculateTerm(termInput(v));
+    const o = { id: uid8(), created: new Date().toISOString(), matter: v.matter, proc: x?.proc || null, title: v.title, base: v.base, duration: +v.duration, unit: v.unit, count: v.count, start: v.start, extend: !!v.extend, jurisdiction: v.jurisdiction, basis: v.basis || (v.rule ? RULES[+v.rule][5] : ""), notes: v.notes, suggested: r.dueDate, trace: { ...r, calculatedAt: new Date().toISOString() }, status: v.confirm ? "confirmado" : "por_confirmar", due: v.confirm ? v.due : null, confirmedAt: v.confirm ? new Date().toISOString() : null };
+    persist("deadlines", o);
+  } };
+F.confirm = { t: () => "Confirmar vencimiento", req: ["due"], h: (c) => `<p class="w sm" style="grid-column:1/-1;margin:0"><b>${esc(c.title)}</b> · ${mlink(c.matter)}<br>Fecha sugerida por el cálculo: <b>${fdl(c.suggested)}</b></p>${fld("Fecha de vencimiento confirmada", "due", inp("due", c.suggested, "date"), { req: 1, w: 1, hint: "Puede ajustarla si el cómputo del caso concreto lo exige." })}${chk("verified", "Verifiqué la norma aplicable, la forma de notificación y el calendario del despacho.", false)}<em data-err="verified" style="grid-column:1/-1;color:var(--red);font-style:normal;font-size:13px"></em>${fld("Observaciones", "notes", txt("notes", c.notes), { w: 1 })}`,
+  v: v => !v.verified ? { verified: "Debe declarar que verificó la regla aplicable para confirmar." } : null,
+  s: (v, c) => { persist("deadlines", { ...c, due: v.due, notes: v.notes, status: "confirmado", confirmedAt: new Date().toISOString() }); } };
+F.trace = { t: () => "Trazabilidad del cálculo", ro: 1, h: c => `<div style="grid-column:1/-1;display:grid;gap:10px"><p style="margin:0"><b>${esc(c.title)}</b> · ${mlink(c.matter)} · <span class="tag">${DL_ST[c.status]}</span></p>${calcHTML(c.trace)}${c.due ? `<p style="margin:0">Fecha confirmada: <b>${fdl(c.due)}</b> (${new Date(c.confirmedAt).toLocaleString("es-CO")})</p>` : '<p style="margin:0;color:var(--amber)">Aún no confirmada.</p>'}<p class="sm mut" style="margin:0">Cálculo hecho el ${c.trace?.calculatedAt ? new Date(c.trace.calculatedAt).toLocaleString("es-CO") : "—"} · ${c.duration} ${c.unit === "dias" ? COUNT_LABEL[c.count] : UNIT_LABEL[c.unit]} desde ${fd(c.base)} · ${esc(c.basis || "sin fundamento registrado")}</p></div>` };
+function termInput(v) { return { baseDate: v.base, duration: +v.duration, unit: v.unit, countType: v.count, startRule: v.start, extendIfNonWorking: !!v.extend, jurisdiction: v.jurisdiction || null, nonWorking: nonWorkingFor(v.base) }; }
+function calcHTML(r) { if (!r) return ""; return `<div class="calc"><div class="row" style="justify-content:space-between"><span>Vencimiento sugerido</span><span class="due">${esc(fdl(r.dueDate))}</span></div><ul>${r.explanation.map(e => `<li>${esc(e)}</li>`).join("")}${r.warnings.map(w => `<li class="w">${esc(w)}</li>`).join("")}</ul>${r.skipped.length ? `<details style="margin-top:8px"><summary>Días no computados (${r.skipped.length})</summary><ul>${r.skipped.map(s => `<li><span class="code">${s.date}</span> — ${esc(s.reason)}</li>`).join("")}</ul></details>` : ""}</div>`; }
+
+/* ============ diálogo ============ */
+const dlg = $("#dlg");
+let cur = null;
+function openForm(name, rec, ctx, extra = {}) {
+  const f = F[name]; cur = { name, rec, ctx, extra };
+  dlg.innerHTML = `<form data-form="dlg" novalidate><div class="dh2"><h2 id="dlgt">${esc(f.t(rec))}</h2><button type="button" class="btn ghost" data-act="close" aria-label="Cerrar">✕</button></div><div class="fbody">${f.h(rec || undefined, ctx, extra)}<p class="ferr" data-err="_" hidden></p></div>${f.ro ? "" : `<div class="ffoot"><button type="button" class="btn sec" data-act="close">Cancelar</button><button class="btn" type="submit">Guardar</button></div>`}</form>`;
+  if (!dlg.open) dlg.showModal();
+  if (name === "deadline") dlg.querySelector("#f-confirm").addEventListener("change", e => { dlg.querySelector("#confirm-box").hidden = !e.target.checked; dlg.querySelector("#confirm-hint").hidden = e.target.checked; });
+  dlg.querySelector("input:not([type=hidden]),select,textarea")?.focus();
+}
+const closeDlg = () => { if (dlg.open) dlg.close(); cur = null; };
+dlg.addEventListener("close", () => { cur = null; });
+function formVals(form) { const v = {}; for (const el of form.elements) { if (!el.name || el.type === "file") continue; v[el.name] = el.type === "checkbox" ? el.checked : el.value.trim(); } return v; }
+function showErrs(form, errs) { form.querySelectorAll("[data-err]").forEach(e => { e.textContent = ""; if (e.matches(".ferr")) e.hidden = true; }); for (const [k, m] of Object.entries(errs || {})) { const e = form.querySelector(`[data-err="${k}"]`) || form.querySelector('[data-err="_"]'); if (e) { e.textContent = m; e.hidden = false; } } const first = Object.keys(errs || {})[0]; form.querySelector(`[name="${first}"]`)?.focus(); }
+
+/* ============ eventos ============ */
+document.addEventListener("submit", async e => {
+  const form = e.target; if (form.method === "dialog") return; e.preventDefault();
+  if (form.id === "search") { st.q = $("#q").value; location.hash = "buscar"; render(true); return; }
+  const kind = form.dataset.form, v = formVals(form);
+  if (kind === "dlg") {
+    const f = F[cur.name], errs = {};
+    for (const r of f.req || []) if (!v[r]) errs[r] = "Este campo es obligatorio.";
+    Object.assign(errs, Object.keys(errs).length ? {} : (f.v?.(v, cur.rec) || {}));
+    if (Object.keys(errs).length) return showErrs(form, errs);
+    const btn = form.querySelector("[type=submit]"); btn.disabled = true;
+    try { const r = await f.s(v, cur.rec, cur.ctx, cur.extra, form); if (r && typeof r === "object") { btn.disabled = false; return showErrs(form, r); } closeDlg(); toast("Guardado."); if (typeof r === "string") location.hash = r.slice(1); }
+    catch (err) { btn.disabled = false; showErrs(form, { _: err.message || "No se pudo guardar." }); }
+    return;
+  }
+  if (kind === "status") { const m = byId("matters", route().id); if (v.status === m.status && !v.note) return showErrs(form, { status: "Elija un estado distinto." }); persist("matters", { ...m, status: v.status, history: [...(m.history || []), { at: new Date().toISOString(), from: m.status, to: v.status, note: v.note }] }); toast("Estado actualizado."); render(true); }
+  if (kind === "nw") { const errs = {}; for (const r of ["from", "to", "description"]) if (!v[r]) errs[r] = "Obligatorio."; if (!errs.to && v.to < v.from) errs.to = "Debe ser posterior al inicio."; if (Object.keys(errs).length) return showErrs(form, errs); persist("nonworking", { id: uid8(), ...v }); toast("Periodo agregado: los próximos cálculos lo tendrán en cuenta."); render(true); }
+  if (kind === "prefs") { const w = +v.warn, c = +v.crit; if (!(w >= 1 && c >= 0 && c <= w)) return showErrs(form, { crit: "El umbral rojo debe ser menor o igual al amarillo." }); const lines = s => s.split("\n").map(x => x.trim()).filter(Boolean); const a = lines(v.active), cl = lines(v.closed); if (!a.length) return showErrs(form, { active: "Debe haber al menos un estado activo." }); prefs = { ...prefs, warn: w, crit: c, active: a, closed: cl }; savePrefs(); toast("Ajustes guardados."); render(true); }
+});
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act],[data-new],[data-edit],[data-archive],[data-tab],[data-go],[data-month]"); if (!t) return;
+  if (t.dataset.month) st.month = t.dataset.month;
+  if (t.dataset.tab) { const [k, v] = t.dataset.tab.split(":"); st.tab[k] = v; render(true); return; }
+  if (t.dataset.go) { const [v, tb] = t.dataset.go.split(":"); if (tb) st.tab[v] = tb; location.hash = v; return; }
+  if (t.dataset.new) { const x = { proc: t.dataset.proc }; if (t.dataset.proc) { const p = byId("procs", t.dataset.proc); x.title = t.dataset.new === "task" ? `Revisar: ${p.type}` : p.type; x.date = p.date; } return openForm(t.dataset.new, null, t.dataset.ctx || (route().v === "exp" ? route().id : undefined), x); }
+  if (t.dataset.edit) { const [n, id] = t.dataset.edit.split(":"); const col = { client: "clients", case: "cases", matter: "matters", proc: "procs", event: "events", task: "tasks", fee: "fees", income: "incomes", expense: "expenses", doc: "docs", confirm: "deadlines", trace: "deadlines" }[n]; return openForm(n, byId(col, id)); }
+  if (t.dataset.archive) { const [c, id] = t.dataset.archive.split(":"); const o = byId(c, id); if (!await ask(`¿Archivar este registro? Quedará oculto y podrá restaurarlo desde Ajustes. No se borra.`)) return; persist(c, { ...o, deleted: true, deletedAt: new Date().toISOString() }); closeDlg(); toast("Archivado."); if (["clients", "cases", "matters"].includes(c)) location.hash = { clients: "clientes", cases: "casos", matters: "expedientes" }[c]; return; }
+  const a = t.dataset.act, id = t.dataset.id;
+  if (a === "close") closeDlg();
+  if (a === "calc") { const form = t.closest("form"), v = formVals(form), errs = {}; if (!isValidISO(v.base)) errs.base = "Fecha no válida."; if (!(+v.duration > 0 && Number.isInteger(+v.duration))) errs.duration = "Duración no válida."; showErrs(form, errs); if (Object.keys(errs).length) return; try { const r = calculateTerm(termInput(v)); form.querySelector("#calc-out").innerHTML = calcHTML(r); form.querySelector("#f-due").value = r.dueDate; } catch (err) { showErrs(form, { _: err.message }); } }
+  if (a === "dl-done") { const d = byId("deadlines", id); persist("deadlines", { ...d, status: "cumplido", doneAt: new Date().toISOString() }); toast("Término marcado como cumplido."); }
+  if (a === "dl-cancel") { if (!await ask("¿Cancelar este término? Seguirá visible en «Todos».")) return; const d = byId("deadlines", id); persist("deadlines", { ...d, status: "cancelado" }); }
+  if (a === "mon") { const d = +t.dataset.d; if (!d) st.month = today().slice(0, 7); else { const [y, m] = st.month.split("-").map(Number); const n = new Date(Date.UTC(y, m - 1 + d, 1)); st.month = `${n.getUTCFullYear()}-${p2(n.getUTCMonth() + 1)}`; } render(true); }
+  if (a === "nw-del") { if (await ask("¿Quitar este periodo no hábil? Los términos ya calculados conservan su traza; recalcule los que dependan de él.")) hardDelete("nonworking", id); }
+  if (a === "void") { const i = byId("incomes", id); if (await ask("¿Anular este ingreso? Quedará registrado como anulado y dejará de sumar.")) { persist("incomes", { ...i, voided: true, voidedAt: new Date().toISOString() }); closeDlg(); } }
+  if (a === "task-event") { const x = byId("tasks", id); closeDlg(); openForm("event", null, x.matter, { title: x.title, date: x.due || today() }); }
+  if (a === "unarchive") { const [c, rid] = id.split(":"); const o = byId(c, rid); const { deleted, deletedAt, ...rest } = o; persist(c, rest); toast("Restaurado."); }
+  if (a === "backup") { const txtd = JSON.stringify({ app: "lexcontrol-personal", version: 1, exportedAt: new Date().toISOString(), prefs, data: S }); try { await navigator.clipboard.writeText(txtd); toast("Respaldo copiado. Péguelo en un archivo de texto para guardarlo."); } catch { $("#restore").value = txtd; $("#restore").select(); toast("No se pudo copiar solo: el respaldo quedó en el cuadro de texto; cópielo desde ahí."); } }
+  if (a === "restore") { let j; try { j = JSON.parse($("#restore").value); } catch { return toast("El texto no es un respaldo válido."); } if (j?.app !== "lexcontrol-personal" || !j.data) return toast("El texto no es un respaldo de LEXCONTROL personal."); const n = COLS.reduce((s, c) => s + (j.data[c]?.length || 0), 0); if (!await ask(`¿Restaurar ${n} registros? Los que ya existan con el mismo identificador se actualizarán.`)) return; for (const c of COLS) for (const o of j.data[c] || []) if (o?.id && /^[A-Za-z0-9]+$/.test(o.id)) await persist(c, o); if (j.prefs) { prefs = { ...prefs, ...j.prefs }; savePrefs(); } $("#restore").value = ""; toast("Respaldo restaurado."); }
+  if (a === "demo-load") { if (S.clients.some(x => x.demo)) return toast("Los datos de ejemplo ya están cargados."); if (mode === "loading") return toast("Espere a que terminen de cargar sus datos."); await loadDemo(); toast("Datos de ejemplo cargados. Están marcados como «Ejemplo»."); location.hash = "panel"; }
+  if (a === "demo-del") { const n = COLS.reduce((s, c) => s + S[c].filter(x => x.demo).length, 0); if (!n) return toast("No hay datos de ejemplo."); if (!await ask(`¿Eliminar definitivamente ${n} registros de ejemplo? Sus propios datos no se tocan.`)) return; for (const c of COLS) for (const x of S[c].filter(x => x.demo)) await hardDelete(c, x.id); toast("Datos de ejemplo eliminados."); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("[data-move]")) { const x = byId("tasks", t.dataset.move); persist("tasks", { ...x, status: t.value, doneAt: t.value === "completada" ? new Date().toISOString() : null }); }
+  if (t.matches('[data-act="rule"]')) { const r = RULES[+t.value]; if (!t.value || !r) return; const f = t.form, set = (n, v) => { const el = f.querySelector(`[name="${n}"]`); if (el) el.value = v; }; set("duration", r[2]); set("unit", r[3]); set("count", r[4]); set("basis", r[5]); if (r[1]) set("jurisdiction", r[1]); if (!f.querySelector("[name=title]").value) set("title", r[0]); }
+  if (t.matches("select[data-filter]")) { st.f[t.dataset.filter] = t.value; $("#list").innerHTML = L[route().v](); }
+});
+document.addEventListener("input", e => { const t = e.target; if (t.matches("input[data-filter]")) { st.f[t.dataset.filter] = t.value; $("#list").innerHTML = L[route().v](); } });
+document.addEventListener("dragstart", e => { const c = e.target.closest?.("[data-drag]"); if (c) e.dataTransfer.setData("text/plain", c.dataset.drag); });
+document.addEventListener("dragover", e => { const c = e.target.closest?.("[data-drop]"); if (c) { e.preventDefault(); c.classList.add("over"); } });
+document.addEventListener("dragleave", e => e.target.closest?.("[data-drop]")?.classList.remove("over"));
+document.addEventListener("drop", e => { const c = e.target.closest?.("[data-drop]"); if (!c) return; e.preventDefault(); c.classList.remove("over"); const x = byId("tasks", e.dataTransfer.getData("text/plain")); if (x && x.status !== c.dataset.drop) persist("tasks", { ...x, status: c.dataset.drop, doneAt: c.dataset.drop === "completada" ? new Date().toISOString() : null }); });
+$("#menu").addEventListener("click", () => $("#side").classList.toggle("open"));
+$("#nav").addEventListener("click", () => $("#side").classList.remove("open"));
+
+/* Confirmación dentro de la página (confirm() no funciona aquí). */
+function ask(msg) { return new Promise(res => { const d = document.createElement("dialog"); d.innerHTML = `<form method="dialog" style="padding:18px;display:grid;gap:14px"><p style="margin:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn sec" value="no">Cancelar</button><button class="btn" value="si">Continuar</button></div></form>`; d.style.width = "min(440px,calc(100% - 20px))"; document.body.append(d); d.addEventListener("close", () => { res(d.returnValue === "si"); d.remove(); }); d.showModal(); }); }
+
+/* ============ render ============ */
+function route() { const h = location.hash.slice(1) || "panel", m = h.match(/^(cli|cas|exp)-([A-Za-z0-9]+)$/); return m ? { v: m[1], id: m[2] } : { v: V[h] ? h : "panel" }; }
+let raf = 0, deferred = false;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function render(force) {
+  const a = document.activeElement, view = $("#view");
+  if (!force && a && view.contains(a) && a.matches("input,select,textarea")) { deferred = true; return; }
+  deferred = false;
+  const r = route(), y = scrollY;
+  view.innerHTML = V[r.v](r.id);
+  const nv = { cli: "clientes", cas: "casos", exp: "expedientes" }[r.v] || r.v;
+  document.querySelectorAll("#nav a").forEach(x => x.classList.toggle("on", x.dataset.v === nv));
+  if (!force) scrollTo(0, y);
+}
+$("#view").addEventListener("focusout", () => setTimeout(() => { if (deferred && !$("#view").contains(document.activeElement)) render(); }, 0));
+addEventListener("hashchange", () => { render(true); scrollTo(0, 0); });
+let lastExp = null;
+addEventListener("hashchange", () => { const r = route(); if (r.v === "exp" && r.id !== lastExp) { st.tab.exp = "resumen"; lastExp = r.id; render(true); } });
+
+/* ============ datos de ejemplo (marcados como demo) ============ */
+async function loadDemo() {
+  const t = today(), D = n => addDays(t, n), now = new Date().toISOString(), y = t.slice(0, 4);
+  const mk = (c, o) => { const x = { id: uid8(), created: now, demo: true, ...o }; persist(c, x); return x; };
+  const c1 = mk("clients", { code: nextCode("clients", "CLI", 4, false), type: "juridica", name: "Constructora Andina S.A.S.", idType: "NIT", idn: "900123456-7", rep: "Mario Restrepo", email: "contacto@andina.ejemplo", phone: "601 555 0101", city: "Bogotá", dept: "Cundinamarca", consent: true });
+  const c2 = mk("clients", { code: nextCode("clients", "CLI", 4, false), type: "natural", name: "Lucía Fernández Ortiz", idType: "CC", idn: "52123456", email: "lucia@ejemplo.co", city: "Medellín", dept: "Antioquia", consent: true });
+  const c3 = mk("clients", { code: nextCode("clients", "CLI", 4, false), type: "natural", name: "Carlos Andrés Mejía", idType: "CC", idn: "80987654", city: "Cali", dept: "Valle del Cauca", consent: true });
+  const k1 = mk("cases", { code: nextCode("cases", "CAS", 3, true), client: c1.id, title: "Incumplimiento de contrato de obra", specialty: "Civil", opened: D(-120), status: "En curso" });
+  const k2 = mk("cases", { code: nextCode("cases", "CAS", 3, true), client: c2.id, title: "Despido sin justa causa", specialty: "Laboral", opened: D(-60), status: "En curso" });
+  const k3 = mk("cases", { code: nextCode("cases", "CAS", 3, true), client: c3.id, title: "Tutela por derecho de petición", specialty: "Constitucional", opened: D(-15), status: "Abierto" });
+  const mm = (k, o) => { const st0 = o.status; return mk("matters", { code: nextCode("matters", "EXP", 3, true), case: k.id, mtype: "Judicial", ...o, history: [{ at: now, from: null, to: st0, note: "Creación del expediente (ejemplo)" }] }); };
+  const m1 = mm(k1, { jurisdiction: "Ordinaria", specialty: "Civil", process: "Verbal de responsabilidad civil contractual", authority: "Juzgado 12 Civil del Circuito de Bogotá", filing: "11001310301220260010000", plaintiff: "Constructora Andina S.A.S.", defendant: "Inversiones del Norte Ltda.", status: "Admitido", filed: D(-100), admitted: D(-70), amount: 450000000 });
+  const m2 = mm(k2, { jurisdiction: "Ordinaria", specialty: "Laboral", process: "Ordinario laboral de primera instancia", authority: "Juzgado 5 Laboral del Circuito de Medellín", filing: "05001310500520260021000", plaintiff: "Lucía Fernández Ortiz", defendant: "Servicios Integrales S.A.", status: "En trámite", filed: D(-50), amount: 85000000 });
+  const m3 = mm(k3, { jurisdiction: "Constitucional", specialty: "Constitucional", process: "Acción de tutela", authority: "Juzgado 3 Penal Municipal de Cali", filing: "76001400900320260033000", plaintiff: "Carlos Andrés Mejía", defendant: "EPS Salud Total (ejemplo)", status: "Pendiente de decisión", filed: D(-12) });
+  const pr = (m, d, type, description) => mk("procs", { matter: m.id, date: d, notified: d, type, description });
+  const p1 = pr(m1, D(-70), "Auto admisorio", "Se admite la demanda y se ordena notificar al demandado."); pr(m1, D(-20), "Notificación personal", "El demandado queda notificado por mensaje de datos.");
+  const p2b = pr(m2, D(-10), "Auto de trámite", "Se fija fecha para audiencia de conciliación."); pr(m3, D(-12), "Memorial radicado", "Se radica la acción de tutela.");
+  const dl = (m, title, base, duration, unit, count, basis, confirm, p) => { const v = { base, duration, unit, count, start: "dia_siguiente", extend: true, jurisdiction: m.jurisdiction }; const r = calculateTerm(termInput(v)); return mk("deadlines", { matter: m.id, proc: p?.id || null, title, ...v, basis, suggested: r.dueDate, trace: { ...r, calculatedAt: now }, status: confirm ? "confirmado" : "por_confirmar", due: confirm ? r.dueDate : null, confirmedAt: confirm ? now : null }); };
+  dl(m1, "Contestación de la demanda", D(-20), 20, "dias", "judiciales", "CGP, art. 369 (cómputo: art. 118)", true);
+  dl(m2, "Recurso de reposición contra auto de trámite", D(-2), 3, "dias", "judiciales", "CGP, art. 318", false, p2b);
+  dl(m3, "Impugnación del fallo de tutela", D(-8), 3, "dias", "habiles", "Decreto 2591 de 1991, art. 31", false);
+  mk("events", { title: "Audiencia inicial (art. 372 CGP)", category: "audiencia", status: "programado", matter: m1.id, date: D(6), start: "09:00", end: "11:00", location: "Juzgado 12 Civil del Circuito, sala 4" });
+  mk("events", { title: "Audiencia de conciliación laboral", category: "audiencia", status: "programado", matter: m2.id, date: D(13), start: "14:30", location: "Virtual", link: "https://ejemplo.invalid/audiencia" });
+  mk("events", { title: "Reunión de seguimiento con el cliente", category: "compromiso", status: "programado", matter: m1.id, date: D(2), start: "16:00", location: "Oficina" });
+  const tk = (title, o) => mk("tasks", { code: nextCode("tasks", "TAR", 4, true), title, priority: "media", status: "pendiente", ...o });
+  tk("Preparar interrogatorio de parte", { matter: m1.id, due: D(4), priority: "alta", proc: p1.id });
+  tk("Solicitar dictamen pericial", { matter: m1.id, due: D(10), status: "en_proceso" });
+  tk("Reunir soportes de salarios adeudados", { matter: m2.id, due: D(-1), priority: "alta" });
+  tk("Revisar respuesta de la EPS", { matter: m3.id, due: D(1), status: "en_revision" });
+  tk("Organizar archivo físico", { due: D(-5), priority: "baja", status: "completada", doneAt: now });
+  const f1 = mk("fees", { matter: m1.id, client: c1.id, description: "Honorarios proceso verbal (fijo)", type: "fijo", agreed: 30000000, date: D(-110) });
+  const f2 = mk("fees", { matter: m2.id, client: c2.id, description: "Cuota litis 20 % (estimado)", type: "cuota_litis", agreed: 17000000, date: D(-55), percent: "20" });
+  mk("incomes", { matter: m1.id, client: c1.id, fee: f1.id, kind: "honorario", method: "transferencia", concept: "Anticipo de honorarios", amount: 12000000, date: D(-105) });
+  mk("incomes", { matter: m1.id, client: c1.id, fee: f1.id, kind: "honorario", method: "transferencia", concept: "Segundo pago de honorarios", amount: 6000000, date: D(-40) });
+  mk("incomes", { matter: m2.id, client: c2.id, fee: f2.id, kind: "honorario", method: "efectivo", concept: "Abono inicial", amount: 1500000, date: D(-20) });
+  mk("expenses", { matter: m1.id, client: c1.id, category: "notificaciones", status: "pagado", concept: "Envío de notificación certificada", amount: 38000, date: D(-25), reimbursable: true });
+  mk("expenses", { matter: m1.id, client: c1.id, category: "peritajes", status: "pendiente", concept: "Anticipo de dictamen pericial", amount: 2500000, date: D(-3) });
+  mk("expenses", { matter: m2.id, client: c2.id, category: "copias", status: "pagado", concept: "Copias del expediente", amount: 45000, date: D(-9) });
+}
+
+/* ============ arranque ============ */
+function setMode(m) { mode = m; const c = $("#mode"); c.className = "chip " + (m === "db" ? "ok" : m === "local" ? "warn" : ""); c.textContent = m === "db" ? "Guardado en su cuenta" : m === "local" ? "Solo en este navegador" : "Conectando…"; }
+function note(t) { const n = $("#note"); n.textContent = t || ""; n.hidden = !t; }
+async function boot() {
+  render(true);
+  let db = null, user = null;
+  try { db = await self.claude?.use?.("db"); user = await self.claude?.use?.("user"); } catch {}
+  const id = db && user ? await user.id().catch(() => null) : null;
+  if (!db || !id) { loadLocal(); setMode("local"); note("El almacenamiento de su cuenta de Claude no está disponible en esta vista: lo que registre se guarda solo en este navegador. Use Ajustes › Respaldo para no perderlo."); render(true); return; }
+  assets = await self.claude.use("assets").catch(() => null);
+  base = db.doc(`data/users/${id}/lists`); prefsRef = db.doc(`data/users/${id}/prefs`);
+  setMode("db");
+  const timer = setTimeout(() => { if (ready.size < COLS.length + 1) note("Aún no se pudo confirmar la conexión con su almacenamiento: lo que ve puede estar desactualizado."); }, 10000);
+  const done = () => { if (ready.size >= COLS.length + 1) { clearTimeout(timer); note(""); } };
+  for (const c of COLS) base.collection(c).onSnapshot(snap => { S[c] = snap.docs.map(d => ({ ...d.data(), id: d.id })); if (!snap.metadata.fromCache) { ready.add(c); done(); } schedule(); }, err => { console.error(err); clearTimeout(timer); note("Se perdió la conexión con su almacenamiento. Recargue la página más tarde; no se guardarán cambios mientras tanto."); });
+  prefsRef.onSnapshot(s => { if (s.exists) prefs = { ...prefs, ...s.data() }; if (!s.metadata.fromCache) { ready.add("prefs"); done(); } schedule(); }, () => {});
+}
+const hot = self.claude?.hot;
+hot?.snapshot?.(() => ({ st: JSON.parse(JSON.stringify(st)), dlg: cur && dlg.open ? { name: cur.name, rec: cur.rec?.id || null, ctx: cur.ctx || null, extra: cur.extra || {}, vals: formVals(dlg.querySelector("form")) } : null }));
+const start = data => { if (data?.st) Object.assign(st, data.st); boot().then(() => { const d = data?.dlg; if (d && F[d.name]) { const col = { client: "clients", case: "cases", matter: "matters", proc: "procs", event: "events", task: "tasks", fee: "fees", income: "incomes", expense: "expenses", doc: "docs", confirm: "deadlines", trace: "deadlines" }[d.name]; setTimeout(() => { openForm(d.name, d.rec ? byId(col, d.rec) : null, d.ctx, d.extra); for (const [k, v] of Object.entries(d.vals || {})) { const el = dlg.querySelector(`[name="${k}"]`); if (!el) continue; if (el.type === "checkbox") el.checked = v; else el.value = v; } }, 600); } }); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
